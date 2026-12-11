@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2024"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    "osdk/**/*.mts",
+    "scripts/**/*.mts",
+    "app/scripts/**/*.mts",
+    "app/test/**/*.mts",
+    "app/types/**/*.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "app/node_modules",
+    "**/dist",
+    "app/src-tauri",
+    "osdk/sdk"
+  ]
+}

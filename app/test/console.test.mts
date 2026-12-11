@@ -1,13 +1,13 @@
 // The console reader turns the operator-console sample into plain data.
 // Inline fixtures pin the mapping; the repository's own sample is checked
 // structurally so the test passes unchanged in every series repository.
-import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
-import { extractConsole } from "../scripts/console.mjs";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { extractConsole } from "../scripts/console.mts";
 
 const APP = fileURLToPath(new URL("../", import.meta.url));
 
@@ -22,11 +22,12 @@ const FIXTURE = `<html><body>
 </body></html>`;
 
 test("fixture maps to plain data with tones", () => {
-  const console = extractConsole(FIXTURE);
-  assert.equal(console.title, "Sample Console");
-  assert.equal(console.badge, "demo");
-  assert.equal(console.sections.length, 2);
-  const [first, empty] = console.sections;
+  const extracted = extractConsole(FIXTURE);
+  assert.ok(extracted);
+  assert.equal(extracted.title, "Sample Console");
+  assert.equal(extracted.badge, "demo");
+  assert.equal(extracted.sections.length, 2);
+  const [first, empty] = extracted.sections;
   assert.equal(first.heading, "First");
   assert.deepEqual(first.notes, ["Note one & two."]);
   assert.deepEqual(first.tables[0].columns, ["name", "state"]);
@@ -49,11 +50,11 @@ test("repository sample keeps the console shape", async (t) => {
     t.skip("no operator-console sample in this repository");
     return;
   }
-  const console = extractConsole(await readFile(sample, "utf8"));
-  assert.ok(console, "sample must hold at least one console section");
-  assert.equal(typeof console.title, "string");
-  assert.ok(console.sections.length >= 1);
-  for (const section of console.sections) {
+  const extracted = extractConsole(await readFile(sample, "utf8"));
+  assert.ok(extracted, "sample must hold at least one console section");
+  assert.equal(typeof extracted.title, "string");
+  assert.ok(extracted.sections.length >= 1);
+  for (const section of extracted.sections) {
     assert.ok(section.heading.length > 0, "every section names its heading");
     assert.ok(Array.isArray(section.notes) && Array.isArray(section.tables));
     for (const table of section.tables) {

@@ -1,7 +1,7 @@
 // view.js is DOM-free: every function here runs in plain node. The fake
 // document proves toElement builds without innerHTML or inline script/style.
-import { test } from "node:test";
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import {
   TAB_ABOUT,
   TAB_CONSOLE,
@@ -15,9 +15,13 @@ import {
   toElement,
   valueNode,
   writeSelectedTab,
+  type DocumentLike,
+  type FakeElementLike,
+  type StorageLike,
+  type ViewNode,
 } from "../src/view.js";
 
-const data = (over = {}) => ({
+const data = (over: Record<string, unknown> = {}) => ({
   identity: {
     source: "cloud-itonami-isco-2423",
     scheme: "isco",
@@ -37,9 +41,9 @@ const data = (over = {}) => ({
   ...over,
 });
 
-const texts = (tree) => {
-  const out = [];
-  const walk = (n) => {
+const texts = (tree: ViewNode): string => {
+  const out: string[] = [];
+  const walk = (n: ViewNode): void => {
     if (n.text !== undefined) out.push(n.text);
     for (const c of n.children || []) walk(c);
   };
@@ -47,24 +51,37 @@ const texts = (tree) => {
   return out.join("\n");
 };
 
-function fakeDoc() {
-  const calls = [];
-  const doc = {
+function fakeDoc(): DocumentLike & { calls: Array<[string, string]> } {
+  const calls: Array<[string, string]> = [];
+  const doc: DocumentLike & { calls: Array<[string, string]> } = {
     calls,
-    createElement(tag) {
+    createElement(tag: string): FakeElementLike {
       calls.push(["create", tag]);
-      const el = {
+      const el: FakeElementLike = {
         tag,
         attrs: {},
         children: [],
-        setAttribute(k, v) { this.attrs[k] = v; },
-        appendChild(c) { this.children.push(c); return c; },
+        setAttribute(k: string, v: string) {
+          this.attrs[k] = v;
+        },
+        appendChild(c: unknown) {
+          this.children.push(c);
+          return c;
+        },
       };
-      Object.defineProperty(el, "innerHTML", { set() { throw new Error("innerHTML is forbidden"); } });
-      Object.defineProperty(el, "style", { get() { throw new Error("inline style is forbidden"); } });
+      Object.defineProperty(el, "innerHTML", {
+        set() {
+          throw new Error("innerHTML is forbidden");
+        },
+      });
+      Object.defineProperty(el, "style", {
+        get() {
+          throw new Error("inline style is forbidden");
+        },
+      });
       return el;
     },
-    createTextNode(text) {
+    createTextNode(text: string): { text: string } {
       calls.push(["text", text]);
       return { text };
     },
@@ -73,9 +90,14 @@ function fakeDoc() {
 }
 
 test("tabs follow the data that exists", () => {
-  assert.deepEqual(tabsFor(data()).map((t) => t.id), [TAB_OVERVIEW, TAB_ABOUT]);
   assert.deepEqual(
-    tabsFor(data({ console: { title: "", badge: "", sections: [] }, physics: { cases: [] } })).map((t) => t.id),
+    tabsFor(data()).map((t) => t.id),
+    [TAB_OVERVIEW, TAB_ABOUT],
+  );
+  assert.deepEqual(
+    tabsFor(data({ console: { title: "", badge: "", sections: [] }, physics: { cases: [] } })).map(
+      (t) => t.id,
+    ),
     [TAB_OVERVIEW, TAB_CONSOLE, TAB_PHYSICS, TAB_ABOUT],
   );
   assert.deepEqual(
@@ -85,8 +107,12 @@ test("tabs follow the data that exists", () => {
 });
 
 test("panels head with their tab label and stay faithful", () => {
-  const console = { title: "T", badge: "B", sections: [{ heading: "S", notes: ["n"], tables: [] }] };
-  const tree = panelTree(data({ console }), TAB_CONSOLE);
+  const consoleData = {
+    title: "T",
+    badge: "B",
+    sections: [{ heading: "S", notes: ["n"], tables: [] }],
+  };
+  const tree = panelTree(data({ console: consoleData }), TAB_CONSOLE);
   const body = texts(tree);
   assert.ok(body.includes("操作卓の見本"));
   assert.ok(body.includes("見本"), "the console tab says it is a sample");
@@ -96,7 +122,10 @@ test("panels head with their tab label and stay faithful", () => {
   const about = texts(panelTree(data(), TAB_ABOUT));
   assert.ok(about.includes("network.itonami.isco2423"));
   assert.ok(about.includes("外部通信"));
-  assert.ok(texts(panelTree(data(), "unknown-id")).includes("概要"), "unknown tabs fall back to the overview");
+  assert.ok(
+    texts(panelTree(data(), "unknown-id")).includes("概要"),
+    "unknown tabs fall back to the overview",
+  );
 });
 
 test("values render as they are in the sources", () => {
@@ -107,25 +136,43 @@ test("values render as they are in the sources", () => {
 });
 
 test("tab keys move and wrap", () => {
-  const tabs = tabsFor(data({ console: { title: "", badge: "", sections: [] }, physics: { cases: [] } }));
+  const tabs = tabsFor(
+    data({ console: { title: "", badge: "", sections: [] }, physics: { cases: [] } }),
+  );
   assert.equal(nextTab(tabs, TAB_OVERVIEW, "ArrowRight"), TAB_CONSOLE);
   assert.equal(nextTab(tabs, TAB_OVERVIEW, "ArrowLeft"), TAB_ABOUT);
   assert.equal(nextTab(tabs, TAB_ABOUT, "ArrowRight"), TAB_OVERVIEW);
   assert.equal(nextTab(tabs, TAB_CONSOLE, "Home"), TAB_OVERVIEW);
   assert.equal(nextTab(tabs, TAB_CONSOLE, "End"), TAB_ABOUT);
   assert.equal(nextTab(tabs, TAB_CONSOLE, "Enter"), TAB_CONSOLE);
-  assert.equal(nextTab(tabs, "gone", "ArrowRight"), TAB_CONSOLE, "a lost tab restarts from the first");
+  assert.equal(
+    nextTab(tabs, "gone", "ArrowRight"),
+    TAB_CONSOLE,
+    "a lost tab restarts from the first",
+  );
 });
 
 test("stored tabs survive missing or throwing storage", () => {
   const tabs = tabsFor(data());
-  const store = new Map();
-  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  const store = new Map<string, string>();
+  const storage: StorageLike = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      store.set(k, v);
+    },
+  };
   assert.equal(readSelectedTab(storage, "k", tabs), null);
   writeSelectedTab(storage, "k", TAB_ABOUT);
   assert.equal(readSelectedTab(storage, "k", tabs), TAB_ABOUT);
   assert.equal(readSelectedTab(storage, "k", [{ id: "other" }]), null);
-  const broken = { getItem() { throw new Error("denied"); }, setItem() { throw new Error("denied"); } };
+  const broken: StorageLike = {
+    getItem() {
+      throw new Error("denied");
+    },
+    setItem() {
+      throw new Error("denied");
+    },
+  };
   assert.equal(readSelectedTab(broken, "k", tabs), null);
   assert.equal(readSelectedTab(null, "k", tabs), null);
   assert.doesNotThrow(() => writeSelectedTab(broken, "k", TAB_ABOUT));

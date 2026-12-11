@@ -1,0 +1,33 @@
+{
+  "name": "app-itonami-cloud-itonami-isic-6910-legalsupport",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.17.1",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@osdk/api": "2.95.0",
+    "@osdk/client": "2.95.0"
+  },
+  "devDependencies": {
+    "@osdk/generator": "2.95.0",
+    "@osdk/generator-converters.ontologyir": "2.95.0",
+    "@osdk/maker": "0.94.0",
+    "@types/node": "24.13.2",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "hygiene": "node scripts/check-hygiene.mts",
+    "osdk:build-sdk": "tsc --module NodeNext --target ES2024 --strict --skipLibCheck --declaration --outDir osdk/sdk/dist osdk/sdk/index.ts",
+    "osdk:generate": "node osdk/generate-sdk.mts --write && pnpm run osdk:build-sdk",
+    "osdk:verify-sdk": "node osdk/generate-sdk.mts",
+    "osdk:cli": "pnpm run osdk:build-sdk && node osdk/cli.mts",
+    "osdk:test": "pnpm run osdk:build-sdk && node --test osdk/runtime.test.mts",
+    "typecheck": "pnpm run osdk:build-sdk && tsc --noEmit",
+    "app:build": "pnpm --dir app run build",
+    "app:test": "pnpm --dir app test",
+    "check": "pnpm run hygiene && pnpm run osdk:verify-sdk && pnpm run typecheck && node osdk/cli.mts validate && pnpm run osdk:test && pnpm --dir app test"
+  }
+}

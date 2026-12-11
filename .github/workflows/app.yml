@@ -1,18 +1,48 @@
 name: app
 on:
   pull_request:
-    paths: ["app/**", "blueprint.edn", "physics.edn", "docs/samples/**"]
+    paths:
+      - "osdk/**"
+      - "scripts/**"
+      - "app/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
+      - "blueprint.edn"
+      - "schema/**"
+      - "data/**"
+      - "docs/samples/**"
+      - ".github/workflows/app.yml"
   push:
     branches: [main]
-    paths: ["app/**", "blueprint.edn", "physics.edn", "docs/samples/**"]
+    paths:
+      - "osdk/**"
+      - "scripts/**"
+      - "app/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
+      - "blueprint.edn"
+      - "schema/**"
+      - "data/**"
+      - "docs/samples/**"
+      - ".github/workflows/app.yml"
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm ci
-        working-directory: app
-      - run: npm test
-        working-directory: app
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run hygiene
+      - run: pnpm run osdk:verify-sdk
+      - run: pnpm run typecheck
+      - run: node osdk/cli.mts validate
+      - run: pnpm run osdk:test
+      - run: pnpm --dir app test

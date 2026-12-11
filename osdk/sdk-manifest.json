@@ -1,0 +1,105 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.isic-6910-legalsupport",
+  "ontologyApiName": "isic-6910-legalsupport",
+  "ontologyDisplayName": "ISIC-6910 Legal Support Ontology",
+  "ontologySha256": "24b5a97e29381b72443e07dfcbf7d39df321d23f016006432bce79c52c962f04",
+  "sdkTreeSha256": "3a5d449071b1e9b1062eb680e92adc5c7ce518b3713bf78a92ad7536163e8e2b",
+  "fileCount": 23,
+  "objectTypeCount": 8,
+  "linkTypeCount": 16,
+  "actionTypeCount": 8,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "f2b1de15c4fb9baee0999176f7ddba737cda3808f15cde5d80f8d85fe43b36e7"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "bb076a002e585f540809ed08e8e9de20090724ff1565fc0cd2a0dc8cb69fe945"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "5b14dfd1904f7ca47ebf0bd7d82fe9d9c2b023b9301f6f27ef1607511f2c47a1"
+    },
+    {
+      "path": "sdk/ontology/actions/createDocumentAssemblyDraft.ts",
+      "sha256": "76f9509dcb4ed10d9eb35e61a5ebf5fa0eb46ca6016b63c8b0f1980d85f6c540"
+    },
+    {
+      "path": "sdk/ontology/actions/createJurisdictionRule.ts",
+      "sha256": "f7a7fb5e8119a2545b82f9b69669274c3e1677f161ee8e41f1f861a2a5979040"
+    },
+    {
+      "path": "sdk/ontology/actions/createJurisdictionVerdict.ts",
+      "sha256": "cef15e617c5e93e95fd692c4ed974af514acaff94a97541d31759316b137e104"
+    },
+    {
+      "path": "sdk/ontology/actions/createLegalSupportCase.ts",
+      "sha256": "1a2d2b2994b32beb122c6022fca8d4dab97f8451d9a3af083f1aad921344145a"
+    },
+    {
+      "path": "sdk/ontology/actions/createLicensedLawyerHandoff.ts",
+      "sha256": "40cb399b35fbddeb4ad7eb85be162763ac34e895fc4392f5ca4ce9203fad577f"
+    },
+    {
+      "path": "sdk/ontology/actions/createRevenueGatePolicy.ts",
+      "sha256": "da8e87f808642f09925771248b9c3c07529a9f47a15054d581bd4f47b578a5cb"
+    },
+    {
+      "path": "sdk/ontology/actions/modifyLegalSupportCase.ts",
+      "sha256": "a69d8aabfe37c907470d59df84fa7c1db23ceefb47ad71bd87d320df82d07528"
+    },
+    {
+      "path": "sdk/ontology/actions/recordGovernorDecisionReceipt.ts",
+      "sha256": "2d77ce942d7c23d920dbc94113c0b156f4619258673d55bc5bf2a232fe6dfbaa"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "285c9538ed2c347f58f6681909f09d0913d3060e308b36d5bd57a2575c507dcc"
+    },
+    {
+      "path": "sdk/ontology/objects/DocumentAssemblyDraft.ts",
+      "sha256": "482c94f47b4f2aff16d1515c21e370e75c45470d365a77994c324584dda03c96"
+    },
+    {
+      "path": "sdk/ontology/objects/GovernorDecisionReceipt.ts",
+      "sha256": "25e8ad2f8c7cf35131b1a7a73426c46704cadb87f16c6a344a63adad6805418e"
+    },
+    {
+      "path": "sdk/ontology/objects/JurisdictionRule.ts",
+      "sha256": "34ea5394bfd40ae73330a0287a40bc4cf859b0e5bba32c74acd0b44f04f7b2d7"
+    },
+    {
+      "path": "sdk/ontology/objects/JurisdictionVerdict.ts",
+      "sha256": "d7ed9179fde9d5fa109cd1c03fe9034be913c7729cf5d465a04b5b0079cea2d0"
+    },
+    {
+      "path": "sdk/ontology/objects/LegalJurisdiction.ts",
+      "sha256": "5c10c6a9313519cdeaea740736640a6b015c30183dce70f24781136f2e9ea023"
+    },
+    {
+      "path": "sdk/ontology/objects/LegalSupportCase.ts",
+      "sha256": "ca05fb81367516bb4eb20d35d35902beaf6e4cb327c0c1bfca02e93286029cf8"
+    },
+    {
+      "path": "sdk/ontology/objects/LicensedLawyerHandoff.ts",
+      "sha256": "d34dd5bb1c402efb3b9f1d1f4ea42eaf78302c05a1aafd789541c57961d0c4a0"
+    },
+    {
+      "path": "sdk/ontology/objects/RevenueGatePolicy.ts",
+      "sha256": "adead0b6b47d85085265583511d5f54cfad95a60c85f393af6820e562e348cb3"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
