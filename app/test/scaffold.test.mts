@@ -1,16 +1,16 @@
 // The scaffold stamps this template into another repository: the
 // repository name (from --repo or the git remote) is the source of
 // identity, and every template file must arrive byte-identical.
-import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { CSP } from "../scripts/build.mjs";
-import { ICON_FILES, TEMPLATE_FILES, repoNameFromRemote, scaffold } from "../scripts/scaffold.mjs";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { CSP } from "../scripts/build.mts";
+import { ICON_FILES, repoNameFromRemote, scaffold, TEMPLATE_FILES } from "../scripts/scaffold.mts";
 
 const APP = fileURLToPath(new URL("../", import.meta.url));
 
@@ -30,7 +30,30 @@ const BLUEPRINT_ISCO = `[{:itonami.blueprint/id "cloud-itonami-isco-2423"
   :itonami.blueprint/name "Community Careers Practice"}]
 `;
 
-async function stamped(blueprint) {
+interface StampedPkg {
+  name: string;
+  version: string;
+  packageManager: string;
+  itonami: { id: string; title: string; source: string };
+  scripts: Record<string, string>;
+  devDependencies: Record<string, string>;
+}
+
+interface StampedConf {
+  $schema: string;
+  identifier: string;
+  productName: string;
+  version: string;
+  build: { frontendDist: string };
+  app: {
+    withGlobalTauri: boolean;
+    windows: Array<{ title: string }>;
+    security: { csp: string };
+  };
+  bundle: { active: boolean; icon: string[] };
+}
+
+async function stamped(blueprint: string): Promise<string> {
   const repo = await mkdtemp(join(tmpdir(), "itonami-scaffold-"));
   await writeFile(join(repo, "blueprint.edn"), blueprint);
   return repo;
@@ -43,20 +66,26 @@ test("scaffold writes identity files for a dotted cofog code", async (t) => {
   assert.equal(identity.slug, "cofog032");
   assert.equal(identity.id, "network.itonami.cofog032");
 
-  const pkg = JSON.parse(await readFile(join(repo, "app/package.json"), "utf8"));
+  const pkg = JSON.parse(await readFile(join(repo, "app/package.json"), "utf8")) as StampedPkg;
   assert.equal(pkg.name, "@itonami/cofog032");
+  assert.equal(pkg.packageManager, "pnpm@10.17.1");
   assert.deepEqual(pkg.itonami, {
     id: "network.itonami.cofog032",
     title: "Household Consumption",
     source: "cloud-itonami-cofog-03.2",
   });
-  assert.deepEqual(
-    Object.keys(pkg.scripts).sort(),
-    ["build", "build:android", "build:desktop", "tauri", "test"],
-  );
+  assert.deepEqual(Object.keys(pkg.scripts).sort(), [
+    "build",
+    "build:android",
+    "build:desktop",
+    "tauri",
+    "test",
+  ]);
   assert.equal(pkg.devDependencies["@tauri-apps/cli"], "3.0.0-alpha.6");
 
-  const conf = JSON.parse(await readFile(join(repo, "app/src-tauri/tauri.conf.json"), "utf8"));
+  const conf = JSON.parse(
+    await readFile(join(repo, "app/src-tauri/tauri.conf.json"), "utf8"),
+  ) as StampedConf;
   assert.equal(conf.$schema, "https://schema.tauri.app/config/3");
   assert.equal(conf.identifier, "network.itonami.cofog032");
   assert.equal(conf.productName, "Household Consumption");
@@ -79,8 +108,8 @@ test("scaffold writes identity files for a dotted cofog code", async (t) => {
     assert.ok(!existsSync(join(repo, "app/src-tauri/icons", name)), "--no-icons writes no icon");
   }
   const workflow = await readFile(join(repo, ".github/workflows/app.yml"), "utf8");
-  assert.ok(workflow.includes("node-version: 22"));
-  assert.ok(workflow.includes("npm ci") && workflow.includes("npm test"));
+  assert.ok(workflow.includes("node-version: 24"));
+  assert.ok(workflow.includes("pnpm install --frozen-lockfile") && workflow.includes("pnpm run check"));
 });
 
 test("scaffold stamps a scheme-missing blueprint from --repo", async (t) => {
@@ -95,7 +124,7 @@ test("scaffold stamps a scheme-missing blueprint from --repo", async (t) => {
   assert.equal(identity.id, "network.itonami.isic7810");
   assert.equal(identity.classification, "ISIC Rev.4 7810");
 
-  const pkg = JSON.parse(await readFile(join(repo, "app/package.json"), "utf8"));
+  const pkg = JSON.parse(await readFile(join(repo, "app/package.json"), "utf8")) as StampedPkg;
   assert.equal(pkg.name, "@itonami/isic7810");
   assert.deepEqual(pkg.itonami, {
     id: "network.itonami.isic7810",
@@ -107,7 +136,10 @@ test("scaffold stamps a scheme-missing blueprint from --repo", async (t) => {
 test("scaffold stamps a suffixed blueprint from --repo", async (t) => {
   const repo = await stamped(BLUEPRINT_SUFFIXED);
   t.after(() => rm(repo, { recursive: true, force: true }));
-  const { identity } = await scaffold(repo, { icons: false, repo: "app-itonami-cloud-itonami-isic-8129-facade" });
+  const { identity } = await scaffold(repo, {
+    icons: false,
+    repo: "app-itonami-cloud-itonami-isic-8129-facade",
+  });
   assert.equal(identity.source, "cloud-itonami-isic-8129-facade");
   assert.equal(identity.scheme, "isic");
   assert.equal(identity.code, "8129");
@@ -116,7 +148,7 @@ test("scaffold stamps a suffixed blueprint from --repo", async (t) => {
   assert.equal(identity.id, "network.itonami.isic8129facade");
   assert.equal(identity.classification, "ISIC Rev.4 8129");
 
-  const pkg = JSON.parse(await readFile(join(repo, "app/package.json"), "utf8"));
+  const pkg = JSON.parse(await readFile(join(repo, "app/package.json"), "utf8")) as StampedPkg;
   assert.equal(pkg.name, "@itonami/isic8129facade");
   assert.equal(pkg.itonami.source, "cloud-itonami-isic-8129-facade");
 });
@@ -129,7 +161,9 @@ test("scaffold writes a sanitized productName and the verbatim window title", as
   const { identity } = await scaffold(repo, { icons: false, repo: "cloud-itonami-isco-2423" });
   assert.equal(identity.title, "Research Support: Biology");
   assert.equal(identity.productName, "Research Support Biology");
-  const conf = JSON.parse(await readFile(join(repo, "app/src-tauri/tauri.conf.json"), "utf8"));
+  const conf = JSON.parse(
+    await readFile(join(repo, "app/src-tauri/tauri.conf.json"), "utf8"),
+  ) as StampedConf;
   assert.equal(conf.productName, "Research Support Biology");
   assert.equal(conf.app.windows[0].title, "Research Support: Biology");
 });
@@ -139,10 +173,10 @@ test("scaffold CLI takes the name from --repo", async (t) => {
   t.after(() => rm(repo, { recursive: true, force: true }));
   execFileSync(
     process.execPath,
-    [join(APP, "scripts/scaffold.mjs"), repo, "--repo", "cloud-itonami-isic-7810", "--no-icons"],
+    [join(APP, "scripts/scaffold.mts"), repo, "--repo", "cloud-itonami-isic-7810", "--no-icons"],
     { cwd: APP, stdio: "pipe" },
   );
-  const pkg = JSON.parse(await readFile(join(repo, "app/package.json"), "utf8"));
+  const pkg = JSON.parse(await readFile(join(repo, "app/package.json"), "utf8")) as StampedPkg;
   assert.equal(pkg.itonami.id, "network.itonami.isic7810");
   assert.equal(pkg.itonami.source, "cloud-itonami-isic-7810");
 });
@@ -151,10 +185,14 @@ test("scaffold reads the name from the git remote when --repo is absent", async 
   const repo = await stamped(BLUEPRINT_ISCO);
   t.after(() => rm(repo, { recursive: true, force: true }));
   execFileSync("git", ["init", "--quiet"], { cwd: repo, stdio: "pipe" });
-  execFileSync("git", ["remote", "add", "origin", "git@github.com:cloud-itonami/app-itonami-cloud-itonami-isco-2423.git"], {
-    cwd: repo,
-    stdio: "pipe",
-  });
+  execFileSync(
+    "git",
+    ["remote", "add", "origin", "git@github.com:cloud-itonami/app-itonami-cloud-itonami-isco-2423.git"],
+    {
+      cwd: repo,
+      stdio: "pipe",
+    },
+  );
   assert.equal(
     repoNameFromRemote(repo),
     "app-itonami-cloud-itonami-isco-2423",
@@ -163,7 +201,7 @@ test("scaffold reads the name from the git remote when --repo is absent", async 
   const { identity } = await scaffold(repo, { icons: false });
   assert.equal(identity.source, "cloud-itonami-isco-2423");
   assert.equal(identity.id, "network.itonami.isco2423");
-  const pkg = JSON.parse(await readFile(join(repo, "app/package.json"), "utf8"));
+  const pkg = JSON.parse(await readFile(join(repo, "app/package.json"), "utf8")) as StampedPkg;
   assert.equal(pkg.itonami.source, "cloud-itonami-isco-2423");
 });
 
@@ -185,8 +223,10 @@ test("scaffold keeps an existing workflow and a set version", async (t) => {
   await writeFile(join(repo, ".github/workflows/app.yml"), "custom\n");
   await scaffold(repo, { icons: false, repo: "cloud-itonami-cofog-03.2" });
   assert.equal(await readFile(join(repo, ".github/workflows/app.yml"), "utf8"), "custom\n");
-  const pkg = JSON.parse(await readFile(join(repo, "app/package.json"), "utf8"));
+  const pkg = JSON.parse(await readFile(join(repo, "app/package.json"), "utf8")) as StampedPkg;
   assert.equal(pkg.version, "0.2.0");
-  const conf = JSON.parse(await readFile(join(repo, "app/src-tauri/tauri.conf.json"), "utf8"));
+  const conf = JSON.parse(
+    await readFile(join(repo, "app/src-tauri/tauri.conf.json"), "utf8"),
+  ) as StampedConf;
   assert.equal(conf.version, "0.2.0");
 });

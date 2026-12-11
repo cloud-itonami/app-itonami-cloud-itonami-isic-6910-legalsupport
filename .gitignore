@@ -4,3 +4,5 @@
 .nrepl-port
 target/
 .nbb/
+node_modules/
+osdk/sdk/dist/

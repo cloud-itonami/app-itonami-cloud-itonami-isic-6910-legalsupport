@@ -1,0 +1,160 @@
+import type {
+  ActionDefinition,
+  ActionMetadata,
+  ActionParam,
+  ActionReturnTypeForOptions,
+  ApplyActionOptions,
+  ApplyBatchActionOptions,
+} from '@osdk/client';
+import { $osdkMetadata } from '../../OntologyMetadata.js';
+
+export namespace createLegalSupportCase {
+  // Represents the definition of the parameters for the action
+  export type ParamsDefinition = {
+    caseId: {
+      displayName: 'CaseId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    credentialCardRef: {
+      displayName: 'CredentialCardRef';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    disputeArisen: {
+      displayName: 'DisputeArisen';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    documentType: {
+      displayName: 'DocumentType';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    egressPermitted: {
+      displayName: 'EgressPermitted';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    jurisdiction: {
+      displayName: 'Jurisdiction';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revenueModelCode: {
+      displayName: 'RevenueModelCode';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revenuePolicyId: {
+      displayName: 'RevenuePolicyId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    serviceMode: {
+      displayName: 'ServiceMode';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+  };
+
+  export interface Params {
+    readonly caseId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly credentialCardRef?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly disputeArisen?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly documentType?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly egressPermitted?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly jurisdiction?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly revenueModelCode?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly revenuePolicyId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly serviceMode?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+  }
+
+  // Represents a fqn of the action
+  export interface Signatures {
+    applyAction<OP extends ApplyActionOptions>(
+      args: createLegalSupportCase.Params,
+      options?: OP,
+    ): Promise<ActionReturnTypeForOptions<OP>>;
+
+    batchApplyAction<OP extends ApplyBatchActionOptions>(
+      args: ReadonlyArray<createLegalSupportCase.Params>,
+      options?: OP,
+    ): Promise<ActionReturnTypeForOptions<OP>>;
+  }
+}
+
+/**
+ *
+ *
+ * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
+ * can change the behavior of the applied action. If prefills are configured, null prevents them
+ * from being applied. If a parameter modifies an object's property, null will clear the data from
+ * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [caseId]
+ * @param {ActionParam.PrimitiveType<"string">} [credentialCardRef]
+ * @param {ActionParam.PrimitiveType<"boolean">} [disputeArisen]
+ * @param {ActionParam.PrimitiveType<"string">} [documentType]
+ * @param {ActionParam.PrimitiveType<"boolean">} [egressPermitted]
+ * @param {ActionParam.PrimitiveType<"string">} [jurisdiction]
+ * @param {ActionParam.PrimitiveType<"string">} [revenueModelCode]
+ * @param {ActionParam.PrimitiveType<"string">} [revenuePolicyId]
+ * @param {ActionParam.PrimitiveType<"string">} [serviceMode]
+ * @param {ActionParam.PrimitiveType<"string">} [status]
+ */
+export interface createLegalSupportCase extends ActionDefinition<createLegalSupportCase.Signatures> {
+  __DefinitionMetadata?: {
+    apiName: 'createLegalSupportCase';
+    description: '';
+    displayName: 'Create Legal Support Case';
+    modifiedEntities: {
+      LegalSupportCase: {
+        created: true;
+        modified: false;
+      };
+    };
+    parameters: createLegalSupportCase.ParamsDefinition;
+    rid: 'ri.action.create-legal-support-case';
+    status: 'ACTIVE';
+    type: 'action';
+    unsanitizedApiName: 'create-legal-support-case';
+
+    signatures: createLegalSupportCase.Signatures;
+  };
+  apiName: 'createLegalSupportCase';
+  type: 'action';
+  unsanitizedApiName: 'create-legal-support-case';
+  osdkMetadata: typeof $osdkMetadata;
+}
+
+export const createLegalSupportCase: createLegalSupportCase = {
+  apiName: 'createLegalSupportCase',
+  type: 'action',
+  unsanitizedApiName: 'create-legal-support-case',
+  osdkMetadata: $osdkMetadata,
+};

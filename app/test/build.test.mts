@@ -1,12 +1,12 @@
 // The static build pins every source by digest and serves only local files.
 // These checks run against the repository's own files, so they hold in any
 // series repository the template is stamped into.
-import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { build, CSP } from "../scripts/build.mjs";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { build, CSP } from "../scripts/build.mts";
 import { clientRuntimeProblems } from "../vendor/kotoba-client-runtime.js";
 
 const APP = fileURLToPath(new URL("../", import.meta.url));
