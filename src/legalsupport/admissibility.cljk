@@ -31,12 +31,173 @@
        Provimento 205/2021) and Japan (弁護士法72条) each ban some part
        of it; running one product worldwide is only possible if the
        strictest rule is the product's rule."
-  (:require [legalsupport.facts :as facts]))
+  (:require [kotoba.lang.text :as str]
+            [legalsupport.facts :as facts]))
 
 (def forbidden-revenue-modes
   "Refused in every jurisdiction by product design, regardless of local
   law. See property 3 in the namespace docstring."
   #{:revenue/per-referral-fee :revenue/success-fee-share})
+
+(def yakuwari-ichiran
+  "6 面の正規役割識別子（日本語ローマ字名詞統一）。
+  これ以外の識別子（旧英語名を含む）は fail-closed で拒否する。"
+  #{:role/bengo-soudan
+    :role/bengo-bengoshi
+    :role/horitsu-jimusho
+    :role/saiban
+    :role/kensatsu
+    :role/gyosei-tetsuzuki})
+
+(def known-gaps-sla-max-nichi
+  "known-gaps および基礎ルール取得日の既定鮮度 SLA 上限日数（AWAI-4174 / 005）。"
+  180)
+
+(def ^:private digit->num
+  {\0 0 \1 1 \2 2 \3 3 \4 4 \5 5 \6 6 \7 7 \8 8 \9 9})
+
+(defn- parse-uint [s]
+  (when (and (string? s) (seq s))
+    (reduce (fn [acc ch]
+              (if-let [d (get digit->num ch)]
+                (+ (* acc 10) d)
+                (reduced nil)))
+            0
+            s)))
+
+(defn- uruu-doshi? [y]
+  (or (zero? (mod y 400))
+      (and (zero? (mod y 4))
+           (not (zero? (mod y 100))))))
+
+(defn- tsuki-nissu [y m]
+  (case m
+    (1 3 5 7 8 10 12) 31
+    (4 6 9 11) 30
+    2 (if (uruu-doshi? y) 29 28)
+    0))
+
+(defn- days-from-civil [y m d]
+  (let [y' (if (<= m 2) (dec y) y)
+        era (quot (if (>= y' 0) y' (- y' 399)) 400)
+        yoe (- y' (* era 400))
+        doy (+ (quot (+ (* 153 (+ m (if (> m 2) -3 9))) 2) 5) d -1)
+        doe (+ (* yoe 365) (quot yoe 4) (- (quot yoe 100)) doy)]
+    (+ (* era 146097) doe -719468)))
+
+(def ^:private iso8601-re
+  #"^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|([+-])(\d{2}):(\d{2})))?$")
+
+(defn parse-iso8601-ms
+  "ISO-8601 日付（YYYY-MM-DD）またはタイムスタンプ（UTC / オフセット付き）を
+  UTC epoch ミリ秒へ変換する純粋関数。ホスト固有の Date に依存しない。
+  不正な形式・実在しない日付は nil を返す（fail-closed）。"
+  [s]
+  (when (string? s)
+    (when-let [[_ ys ms ds hs mins secs frac tz tz-sign tz-h tz-m]
+               (re-matches iso8601-re (str/trim s))]
+      (let [y (parse-uint ys)
+            m (parse-uint ms)
+            d (parse-uint ds)
+            hh (if hs (parse-uint hs) 0)
+            mm (if mins (parse-uint mins) 0)
+            ss (if secs (parse-uint secs) 0)
+            fms (cond
+                  (nil? frac) 0
+                  (= 1 (count frac)) (* 100 (parse-uint frac))
+                  (= 2 (count frac)) (* 10 (parse-uint frac))
+                  :else (parse-uint frac))
+            tzh (if tz-h (parse-uint tz-h) 0)
+            tzm (if tz-m (parse-uint tz-m) 0)]
+        (when (and y m d hh mm ss fms tzh tzm
+                   (<= 1 m 12)
+                   (<= 1 d (tsuki-nissu y m))
+                   (<= 0 hh 23)
+                   (<= 0 mm 59)
+                   (<= 0 ss 59)
+                   (<= 0 tzh 23)
+                   (<= 0 tzm 59))
+          (let [days (days-from-civil y m d)
+                tz-sec (if (or (nil? tz) (= "Z" tz))
+                         0
+                         (let [mag (+ (* tzh 3600) (* tzm 60))]
+                           (if (= "+" tz-sign) mag (- mag))))
+                total-sec (+ (* days 86400) (* hh 3600) (* mm 60) ss (- tz-sec))]
+            (+ (* total-sec 1000) fms)))))))
+
+(defn- non-blank-str? [v]
+  (and (string? v) (not (str/blank? v))))
+
+(defn yuko-shomei?
+  "単一の attestation マップ `{:matter-id :kind :mode :attested-at :expires-at}` が
+  対象案件 `matter-id`・`(kind, mode)`・評価時刻 `now` に対して有効か検証する。
+  裸の `[kind mode]` タプル、別 `matter-id` へのリプレイ（B10-6910-N01）、
+  期限切れ（now > expires-at）、逆転期限（expires-at < attested-at）、
+  時刻欠落はいずれも false（fail-closed）。"
+  [shomei matter-id kind mode now]
+  (if-not (and (map? shomei)
+               (non-blank-str? matter-id)
+               (non-blank-str? (:matter-id shomei))
+               (= matter-id (:matter-id shomei))
+               (= kind (:kind shomei))
+               (= mode (:mode shomei)))
+    false
+    (let [attested-ms (parse-iso8601-ms (:attested-at shomei))
+          expires-ms (parse-iso8601-ms (:expires-at shomei))
+          now-ms (parse-iso8601-ms now)]
+      (boolean (and attested-ms
+                    expires-ms
+                    now-ms
+                    (<= attested-ms expires-ms)
+                    (<= now-ms expires-ms))))))
+
+(defn shomei-ihan
+  "条件付き verdict の解錠に失敗した attestation 群の具体的な拒否理由を診断する。"
+  [attestations matter-id kind mode now]
+  (let [entries (or attestations [])
+        now-ms (parse-iso8601-ms now)]
+    (vec
+     (keep
+      (fn [entry]
+        (cond
+          ;; 裸タプル [kind mode] の拒否（AWAI-4174 AC1）
+          (and (not (map? entry))
+               (sequential? entry)
+               (= [kind mode] (vec entry)))
+          {:rule :shomei-hadaka-tuple-kyohi
+           :detail (str "裸のタプル " (pr-str entry)
+                        " は matter-id と有効期限を束縛していないため拒否する（fail-closed）。")}
+
+          (not (map? entry))
+          nil
+
+          (not (and (= kind (:kind entry)) (= mode (:mode entry))))
+          nil
+
+          (or (not (non-blank-str? (:matter-id entry)))
+              (nil? (parse-iso8601-ms (:attested-at entry)))
+              (nil? (parse-iso8601-ms (:expires-at entry)))
+              (> (parse-iso8601-ms (:attested-at entry))
+                 (parse-iso8601-ms (:expires-at entry))))
+          {:rule :shomei-keishiki-fubi
+           :detail (str "attestation に必須項目（:matter-id / :attested-at / :expires-at）の欠落"
+                        "または不正な日時範囲がある。")}
+
+          (or (not (non-blank-str? matter-id))
+              (not= matter-id (:matter-id entry)))
+          {:rule :shomei-anken-oudan-replay
+           :detail (str "B10-6910-N01 案件横断リプレイ拒否: attestation の :matter-id "
+                        (pr-str (:matter-id entry)) " が対象案件 "
+                        (pr-str matter-id) " と一致しない。")}
+
+          (or (nil? now-ms)
+              (> now-ms (parse-iso8601-ms (:expires-at entry))))
+          {:rule :shomei-kigen-gire
+           :detail (str "attestation の有効期限 " (pr-str (:expires-at entry))
+                        " を超過しているか評価時刻 " (pr-str now) " が不正である（fail-closed）。")}
+
+          :else nil))
+      entries))))
 
 (def ^:private kind->key
   {:service :jurisdiction/service-modes
@@ -100,17 +261,345 @@
 
 (defn admissible-with?
   "Like `admissible?` but lets an operator unlock `:conditional` modes by
-  attesting, per (kind, mode), that the stated condition holds.
+  attesting, per `(matter-id, kind, mode)` with explicit validity window
+  `{:matter-id :kind :mode :attested-at :expires-at}`, that the stated
+  condition holds at `now` (`now <= expires-at`).
 
-  `attestations` is a set of `[kind mode]` tuples the operator has
-  signed for. An attestation NEVER unlocks `:prohibited`, `:unsettled`
-  or `:uncovered` — you cannot attest your way past a cited prohibition
-  or past the absence of research."
-  [jid kind mode attestations]
-  (let [{:keys [verdict]} (verdict-for jid kind mode)]
-    (or (= :admissible verdict)
-        (and (= :conditional verdict)
-             (contains? (set attestations) [kind mode])))))
+  Bare `[kind mode]` tuples, cross-matter replays (B10-6910-N01),
+  expired attestations, and calls omitting `matter-id` or `now` are ALL
+  rejected fail-closed. An attestation NEVER unlocks `:prohibited`,
+  `:unsettled` or `:uncovered`."
+  ([jid kind mode attestations]
+   ;; 4-arity retained for backwards compatibility: :admissible passes,
+   ;; :conditional fails closed because matter-id and now are not bound.
+   (admissible-with? jid kind mode attestations nil))
+  ([jid kind mode attestations {:keys [matter-id now]}]
+   (let [{:keys [verdict]} (verdict-for jid kind mode)]
+     (or (= :admissible verdict)
+         (and (= :conditional verdict)
+              (boolean (some #(yuko-shomei? % matter-id kind mode now)
+                             attestations))))))
+  ([jid kind mode attestations matter-id now]
+   (admissible-with? jid kind mode attestations {:matter-id matter-id :now now})))
+
+;; ---------------------------------------------------------------------------
+;; B10-6910-001: D9 fail-closed ガード（ADR 0001 D9 / O1・O9 境界）
+;; ---------------------------------------------------------------------------
+
+(defn- honnin-sentaku-shoko-ari? [shoko]
+  (cond
+    (non-blank-str? shoko) true
+    (map? shoko) (and (non-blank-str? (:bengoshi-id shoko))
+                      (non-blank-str? (:sentaku-shudan shoko)))
+    :else false))
+
+(defn d9-shusengai-kensa
+  "B10-6910-001（ADR 0001 D9）fail-closed ガード。
+  本人選択証拠・候補推薦なし・無加工送信・紹介料ゼロ・1件ごとの明示同意・
+  日本（JPN）における O9 法律事務所内一覧限定をすべて検証する。
+  未指定・偽・不備はいずれも拒否する。"
+  [{:keys [jurisdiction honnin-sentaku-shoko koho-suisen-nashi?
+           mukako-soshin? shokai-ryo-zero? shokai-ryo-kingaku
+           each-operation-doi? o9-jimusho-nai-gentei? revenue-mode]
+    :as req}]
+  (if-not (map? req)
+    {:ok? false
+     :blockers [{:rule :d9-shusengai-fubi
+                 :detail "D9 送付証跡マップが未提供のため fail-closed で拒否する。"}]}
+    (let [kingaku (if (nil? shokai-ryo-kingaku) 0 shokai-ryo-kingaku)
+          blockers
+          (cond-> []
+            (not (honnin-sentaku-shoko-ari? honnin-sentaku-shoko))
+            (conj {:rule :d9-honnin-sentaku-fubi
+                   :detail (str "B10-6910-001: 利用者が自ら送付先弁護士を選択した証拠"
+                                "（:honnin-sentaku-shoko）が欠落しているため拒否する。")})
+
+            (not (true? koho-suisen-nashi?))
+            (conj {:rule :d9-koho-suisen-kyohi
+                   :detail (str "B10-6910-001: 送付先候補の列挙・順位付け・推薦を行っていない"
+                                "証明（:koho-suisen-nashi? true）が無いため拒否する。")})
+
+            (not (true? mukako-soshin?))
+            (conj {:rule :d9-mukako-soshin-ihan
+                   :detail (str "B10-6910-001: 利用者確認済み資料の無加工送信"
+                                "（:mukako-soshin? true）が保証されないため拒否する。")})
+
+            (or (not (true? shokai-ryo-zero?))
+                (not (and (number? kingaku) (zero? kingaku)))
+                (contains? forbidden-revenue-modes revenue-mode))
+            (conj {:rule :d9-shokai-ryo-ihan
+                   :detail (str "B10-6910-001: 紹介料・送客連動対価は全法域でゼロ必須"
+                                "（:shokai-ryo-zero? true かつ金額 0）。")})
+
+            (not (true? each-operation-doi?))
+            (conj {:rule :d9-doi-fubi
+                   :detail (str "B10-6910-001: 1件ごとの利用者明示同意"
+                                "（:each-operation-doi? true）が未記録のため拒否する。")})
+
+            (and (or (= "JPN" jurisdiction) (false? o9-jimusho-nai-gentei?))
+                 (not (true? o9-jimusho-nai-gentei?)))
+            (conj {:rule :d9-jpn-o9-jimusho-gai-ihan
+                   :detail (str "B10-6910-001 / JPN O9: 日弁連広告規程の一次検証完了まで、"
+                                "弁護士一覧は法律事務所内限定（:o9-jimusho-nai-gentei? true）"
+                                "のみ許可し、外部公開・横断一覧は拒否する。")})) ]
+      {:ok? (empty? blockers)
+       :jurisdiction jurisdiction
+       :blockers blockers})))
+
+;; ---------------------------------------------------------------------------
+;; 005: known-gaps 鮮度 SLA 検査
+;; ---------------------------------------------------------------------------
+
+(def ^:private gap-date-re #"(\d{4}-\d{2}-\d{2})")
+
+(defn- ms->nichi [ms]
+  (quot ms 86400000))
+
+(defn sendo-sla-kensa
+  "005: 法域カタログの基礎ルール取得日および known-gaps に記録された施行・再検証期日の
+  鮮度 SLA を評価する。基準日 `now` が不正・未指定、法域未収載、最古ルール取得日からの
+  経過日数が `max-nichi`（既定 180 日）超過、または known-gaps 記載の施行期日到達済みの
+  場合は fail-closed で拒否する。"
+  ([jid now] (sendo-sla-kensa jid now {}))
+  ([jid now {:keys [max-nichi] :or {max-nichi known-gaps-sla-max-nichi}}]
+   (let [j (facts/jurisdiction jid)
+         now-ms (parse-iso8601-ms now)]
+     (cond
+       (nil? j)
+       {:ok? false
+        :jurisdiction jid
+        :as-of now
+        :max-nichi max-nichi
+        :blockers [{:rule :sendo-sla-mi-shusai
+                    :detail (str "法域 " (pr-str jid) " はカタログ未収載のため鮮度 SLA を満たさない。")}]}
+
+       (or (nil? now-ms) (not (and (integer? max-nichi) (pos? max-nichi))))
+       {:ok? false
+        :jurisdiction jid
+        :as-of now
+        :max-nichi max-nichi
+        :blockers [{:rule :sendo-sla-kijunbi-fubi
+                    :detail (str "鮮度 SLA の評価基準日 " (pr-str now)
+                                 " または上限日数 " (pr-str max-nichi) " が不正である（fail-closed）。")}]}
+
+       :else
+       (let [rs (facts/rules jid)
+             gaps (facts/known-gaps jid)
+             parsed-dates (mapv (fn [r] {:rule-id (:rule/id r)
+                                         :retrieved-at (:rule/retrieved-at r)
+                                         :ms (parse-iso8601-ms (:rule/retrieved-at r))})
+                                rs)
+             invalid-rules (filterv #(nil? (:ms %)) parsed-dates)
+             valid-ms (keep :ms parsed-dates)
+             oldest-ms (when (seq valid-ms) (apply min valid-ms))
+             oldest-str (when oldest-ms
+                          (:retrieved-at (first (filter #(= oldest-ms (:ms %)) parsed-dates))))
+             age-nichi (when oldest-ms (- (ms->nichi now-ms) (ms->nichi oldest-ms)))
+             kigen-choka-gaps
+             (vec
+              (keep (fn [g]
+                      (when (string? g)
+                        (when-let [[_ dstr] (re-find gap-date-re g)]
+                          (when-let [dms (parse-iso8601-ms dstr)]
+                            (when (>= now-ms dms)
+                              {:gap g :kigen dstr})))))
+                    gaps))
+             blockers
+             (cond-> []
+               (or (empty? rs) (seq invalid-rules))
+               (conj {:rule :known-gaps-sendo-sla-choka
+                      :detail (str "005: 法域 " jid " に取得日未記録または不正なルールが存在する（fail-closed）。")})
+
+               (and age-nichi (> age-nichi max-nichi))
+               (conj {:rule :known-gaps-sendo-sla-choka
+                      :detail (str "005: 法域 " jid " の最古ルール取得日 " oldest-str
+                                   " から " age-nichi " 日経過しており、鮮度 SLA 上限 "
+                                   max-nichi " 日を超過している（再検証が必要）。")})
+
+               (seq kigen-choka-gaps)
+               (conj {:rule :known-gaps-sendo-sla-choka
+                      :detail (str "005: 法域 " jid " の known-gaps 記載施行期日に到達済み: "
+                                   (str/join ", " (map :kigen kigen-choka-gaps))
+                                   "（施行後の一次再検証が必要）。")}))]
+         {:ok? (empty? blockers)
+          :jurisdiction jid
+          :as-of now
+          :max-nichi max-nichi
+          :oldest-retrieved-at oldest-str
+          :age-nichi age-nichi
+          :known-gaps-count (count gaps)
+          :kigen-choka-gaps kigen-choka-gaps
+          :blockers blockers})))))
+
+;; ---------------------------------------------------------------------------
+;; 多役割 倫理障壁・独占業務境界検査（6 面日本語ローマ字名詞統一）
+;; ---------------------------------------------------------------------------
+
+(def ^:private yakuwari-kinshi-koi
+  "各役割が独占業務境界・三権分立・弁護士法 72 条／25 条により実施してはならない行為。"
+  {:role/bengo-soudan
+   #{:koi/bengoshi-seisa :koi/jimusho-kanri :koi/dairi-koso
+     :koi/saiban-handan :koi/kensatsu-kiso :koi/gyosei-shobun}
+
+   :role/bengo-bengoshi
+   #{:koi/saiban-handan :koi/kensatsu-kiso :koi/gyosei-shobun}
+
+   :role/horitsu-jimusho
+   #{:koi/bengoshi-seisa :koi/saiban-handan :koi/kensatsu-kiso :koi/gyosei-shobun}
+
+   :role/saiban
+   #{:koi/bengoshi-seisa :koi/dairi-koso :koi/jimusho-kanri
+     :koi/kensatsu-kiso :koi/gyosei-shobun}
+
+   :role/kensatsu
+   #{:koi/bengoshi-seisa :koi/dairi-koso :koi/jimusho-kanri
+     :koi/saiban-handan :koi/gyosei-shobun}
+
+   :role/gyosei-tetsuzuki
+   #{:koi/bengoshi-seisa :koi/dairi-koso :koi/jimusho-kanri
+     :koi/saiban-handan :koi/kensatsu-kiso}})
+
+(def ^:private yakuwari-kinshi-mode
+  "各役割で禁止される service-mode（独占業務境界）。"
+  {:role/bengo-soudan    #{:mode/referral-placement}
+   :role/bengo-bengoshi  #{:mode/referral-placement}
+   :role/horitsu-jimusho #{:mode/referral-placement}
+   :role/saiban          #{:mode/legal-analysis :mode/lawyer-reviewed
+                           :mode/inhouse-reviewed :mode/referral-placement}
+   :role/kensatsu        #{:mode/legal-analysis :mode/lawyer-reviewed
+                           :mode/inhouse-reviewed :mode/referral-placement}
+   :role/gyosei-tetsuzuki #{:mode/legal-analysis :mode/lawyer-reviewed
+                            :mode/inhouse-reviewed :mode/referral-placement}})
+
+(def ^:private kenmu-kinshi-pairs
+  "同一案件上で同時兼務を禁じる役割ペア（倫理障壁・独立性維持）。"
+  #{#{:role/saiban :role/bengo-soudan}
+    #{:role/saiban :role/bengo-bengoshi}
+    #{:role/saiban :role/horitsu-jimusho}
+    #{:role/saiban :role/kensatsu}
+    #{:role/saiban :role/gyosei-tetsuzuki}
+    #{:role/kensatsu :role/bengo-soudan}
+    #{:role/kensatsu :role/bengo-bengoshi}
+    #{:role/kensatsu :role/horitsu-jimusho}
+    #{:role/kensatsu :role/gyosei-tetsuzuki}
+    #{:role/bengo-soudan :role/bengo-bengoshi}
+    #{:role/gyosei-tetsuzuki :role/bengo-bengoshi}})
+
+(def ^:private bengo-ryoiki
+  #{:role/bengo-soudan :role/bengo-bengoshi :role/horitsu-jimusho})
+
+(def ^:private kokenryoku-ryoiki
+  #{:role/saiban :role/kensatsu :role/gyosei-tetsuzuki})
+
+(defn- data-kyokai-ihan?
+  [{:keys [yakuwari taisho-yakuwari jimusho-id taisho-jimusho-id each-operation-doi?]}]
+  (when (and taisho-yakuwari (not= yakuwari taisho-yakuwari))
+    (cond
+      ;; 司法・検察・行政の公権力領域と弁護・相談領域の間、および公権力領域相互は原則遮断
+      (or (and (contains? kokenryoku-ryoiki yakuwari) (contains? bengo-ryoiki taisho-yakuwari))
+          (and (contains? bengo-ryoiki yakuwari) (contains? kokenryoku-ryoiki taisho-yakuwari))
+          (and (contains? kokenryoku-ryoiki yakuwari) (contains? kokenryoku-ryoiki taisho-yakuwari)))
+      {:rule :rinri-shoheki-data-kyokai-ihan
+       :detail (str "倫理障壁違反: " (pr-str yakuwari) " から " (pr-str taisho-yakuwari)
+                    " の秘匿領域データへの越境アクセスは禁止されている。")}
+
+      ;; 相談者 ↔ 弁護士／法律事務所は 1 件ごとの明示同意（D9）なしに越境不可
+      (or (and (= :role/bengo-soudan yakuwari)
+               (contains? #{:role/bengo-bengoshi :role/horitsu-jimusho} taisho-yakuwari))
+          (and (contains? #{:role/bengo-bengoshi :role/horitsu-jimusho} yakuwari)
+               (= :role/bengo-soudan taisho-yakuwari)))
+      (when-not (true? each-operation-doi?)
+        {:rule :rinri-shoheki-data-kyokai-ihan
+         :detail (str "倫理障壁違反: " (pr-str yakuwari) " と " (pr-str taisho-yakuwari)
+                      " 間のデータ授受には 1 件ごとの明示同意（:each-operation-doi? true）が必須。")})
+
+      ;; 弁護士 ↔ 法律事務所は同一事務所 ID 内のみ許可
+      (and (contains? #{:role/bengo-bengoshi :role/horitsu-jimusho} yakuwari)
+           (contains? #{:role/bengo-bengoshi :role/horitsu-jimusho} taisho-yakuwari))
+      (when-not (and (non-blank-str? jimusho-id)
+                     (non-blank-str? taisho-jimusho-id)
+                     (= jimusho-id taisho-jimusho-id))
+        {:rule :rinri-shoheki-data-kyokai-ihan
+         :detail (str "倫理障壁違反: 別事務所（" (pr-str jimusho-id) " ≠ "
+                      (pr-str taisho-jimusho-id) "）間の案件データ共有は禁止されている。")})
+
+      :else
+      {:rule :rinri-shoheki-data-kyokai-ihan
+       :detail (str "倫理障壁違反: 未許可の役割間アクセス（"
+                    (pr-str yakuwari) " -> " (pr-str taisho-yakuwari) "）。")})))
+
+(defn rinri-shoheki-kensa
+  "6 面（:role/bengo-soudan, :role/bengo-bengoshi, :role/horitsu-jimusho,
+  :role/saiban, :role/kensatsu, :role/gyosei-tetsuzuki）の独占業務境界・
+  同時兼務禁止・利益相反・データ倫理障壁を fail-closed で検査する。"
+  [{:keys [yakuwari taisho-yakuwari kenmu-yakuwari dokusen-koi
+           service-mode dispute? aitegata-kanyo? kakuri-taisho?]
+    :as req}]
+  (if-not (map? req)
+    {:ok? false
+     :yakuwari nil
+     :blockers [{:rule :rinri-shoheki-michi-yakuwari
+                 :detail "倫理障壁検査の入力が不正のため fail-closed で拒否する。"}]}
+    (let [kenmu-set (set (or kenmu-yakuwari #{}))
+          michi-yakuwari (cond-> []
+                           (not (contains? yakuwari-ichiran yakuwari))
+                           (conj yakuwari)
+                           (and (some? taisho-yakuwari)
+                                (not (contains? yakuwari-ichiran taisho-yakuwari)))
+                           (conj taisho-yakuwari)
+                           (seq (remove yakuwari-ichiran kenmu-set))
+                           (into (remove yakuwari-ichiran kenmu-set)))
+          kenmu-ihans (when (contains? yakuwari-ichiran yakuwari)
+                        (filterv (fn [other]
+                                   (and (not= yakuwari other)
+                                        (contains? kenmu-kinshi-pairs #{yakuwari other})))
+                                 kenmu-set))
+          data-ihan (when (and (contains? yakuwari-ichiran yakuwari)
+                               (or (nil? taisho-yakuwari)
+                                   (contains? yakuwari-ichiran taisho-yakuwari)))
+                      (data-kyokai-ihan? req))
+          blockers
+          (cond-> []
+            (seq michi-yakuwari)
+            (conj {:rule :rinri-shoheki-michi-yakuwari
+                   :detail (str "未定義または旧英語名の役割識別子 " (pr-str (vec michi-yakuwari))
+                                " は許可されない（6 面の正規日本語ローマ字識別子のみ許可）。")})
+
+            (and (contains? yakuwari-ichiran yakuwari)
+                 dokusen-koi
+                 (contains? (get yakuwari-kinshi-koi yakuwari) dokusen-koi))
+            (conj {:rule :dokusen-gyomu-kyokai-ihan
+                   :detail (str "独占業務境界違反: 役割 " (pr-str yakuwari)
+                                " は行為 " (pr-str dokusen-koi) " を実施できない。")})
+
+            (and (contains? yakuwari-ichiran yakuwari)
+                 service-mode
+                 (contains? (get yakuwari-kinshi-mode yakuwari) service-mode))
+            (conj {:rule :dokusen-gyomu-kyokai-ihan
+                   :detail (str "独占業務境界違反: 役割 " (pr-str yakuwari)
+                                " は service-mode " (pr-str service-mode) " を利用できない。")})
+
+            (and (= :role/gyosei-tetsuzuki yakuwari) (true? dispute?))
+            (conj {:rule :dokusen-gyomu-kyokai-ihan
+                   :detail (str "弁護士法 72 条・行政書士法 19 条境界違反: "
+                                ":role/gyosei-tetsuzuki は事件性（:dispute? true）のある"
+                                "紛争案件を扱えない。")})
+
+            (seq kenmu-ihans)
+            (conj {:rule :rinri-shoheki-kenmu-kinshi
+                   :detail (str "同時兼務禁止: 同一案件で " (pr-str yakuwari) " と "
+                                (pr-str kenmu-ihans) " を兼ねることはできない。")})
+
+            (or (true? aitegata-kanyo?) (true? kakuri-taisho?))
+            (conj {:rule :rinri-shoheki-rieki-sohan
+                   :detail (str "利益相反・倫理障壁隔離違反（弁護士法 25 条）: "
+                                "相手方関与または隔離対象のためアクセス・処理を拒否する。")})
+
+            (some? data-ihan)
+            (conj data-ihan))]
+      {:ok? (empty? blockers)
+       :yakuwari yakuwari
+       :blockers blockers})))
 
 (defn conditions
   "The condition string attached to (jid, kind, mode), or nil."
@@ -165,19 +654,41 @@
      :citations   [...]}
 
   `req` keys:
-    :jurisdiction  jurisdiction id of THE MATTER (not of the operator)
-    :service-mode  a key of `facts/service-modes`
-    :revenue-mode  a key of `facts/revenue-modes`
-    :attestations  optional set of [kind mode] the operator has signed
+    :jurisdiction            jurisdiction id of THE MATTER (not of the operator)
+    :service-mode            a key of `facts/service-modes`
+    :revenue-mode            a key of `facts/revenue-modes`
+    :matter-id               matter id bound to conditional attestations (B10-6910-N01)
+    :now                     ISO-8601 evaluation timestamp (`now <= expires-at`, 005 SLA)
+    :attestations            optional coll of `{:matter-id :kind :mode :attested-at :expires-at}`
+    :d9-shusengai            optional map for B10-6910-001 D9 guard evaluation
+    :sendo-sla-kensa?        optional bool (or `:known-gaps-sla-max-nichi` integer) for 005 SLA
+    :rinri-shoheki           optional map for 6-role ethical wall check
 
   This is the single entry point `legalsupport.governor` uses, so every
   blocker it can produce is a hard hold in the actor."
-  [{:keys [jurisdiction service-mode revenue-mode attestations]}]
+  [{:keys [jurisdiction service-mode revenue-mode attestations matter-id now
+           d9-shusengai sendo-sla-kensa? known-gaps-sla-max-nichi rinri-shoheki]}]
   (let [sv (verdict-for jurisdiction :service service-mode)
         rv (verdict-for jurisdiction :revenue revenue-mode)
-        att (set attestations)
-        ok-s (admissible-with? jurisdiction :service service-mode att)
-        ok-r (admissible-with? jurisdiction :revenue revenue-mode att)
+        att-opts {:matter-id matter-id :now now}
+        ok-s (admissible-with? jurisdiction :service service-mode attestations att-opts)
+        ok-r (admissible-with? jurisdiction :revenue revenue-mode attestations att-opts)
+        s-shomei-ihans (when (and (not ok-s) (= :conditional (:verdict sv)))
+                         (shomei-ihan attestations matter-id :service service-mode now))
+        r-shomei-ihans (when (and (not ok-r) (= :conditional (:verdict rv)))
+                         (shomei-ihan attestations matter-id :revenue revenue-mode now))
+        d9-res (when (some? d9-shusengai)
+                 (d9-shusengai-kensa (merge {:jurisdiction jurisdiction
+                                             :revenue-mode revenue-mode}
+                                            d9-shusengai)))
+        sla-res (when (or sendo-sla-kensa? (some? known-gaps-sla-max-nichi))
+                  (sendo-sla-kensa jurisdiction now
+                                   (cond-> {}
+                                     (some? known-gaps-sla-max-nichi)
+                                     (assoc :max-nichi known-gaps-sla-max-nichi))))
+        shoheki-res (when (some? rinri-shoheki)
+                      (rinri-shoheki-kensa (merge {:service-mode service-mode}
+                                                  rinri-shoheki)))
         blockers
         (cond-> []
           (contains? forbidden-revenue-modes revenue-mode)
@@ -186,6 +697,9 @@
                               " は法域を問わず本製品の設計上拒否する"
                               "（案件の取次ぎではなく、書類・手続支援そのものの対価で運営する）。")})
 
+          (seq s-shomei-ihans)
+          (into s-shomei-ihans)
+
           (not ok-s)
           (conj {:rule :service-mode-not-admissible
                  :detail (str "法域 " (pr-str jurisdiction) " における "
@@ -193,12 +707,24 @@
                               (pr-str (:verdict sv)) "。"
                               (or (:reason sv) (:condition sv) ""))})
 
+          (seq r-shomei-ihans)
+          (into r-shomei-ihans)
+
           (not ok-r)
           (conj {:rule :revenue-mode-not-admissible
                  :detail (str "法域 " (pr-str jurisdiction) " における "
                               (pr-str revenue-mode) " の verdict は "
                               (pr-str (:verdict rv)) "。"
-                              (or (:reason rv) (:condition rv) ""))}))]
+                              (or (:reason rv) (:condition rv) ""))})
+
+          (and d9-res (not (:ok? d9-res)))
+          (into (:blockers d9-res))
+
+          (and sla-res (not (:ok? sla-res)))
+          (into (:blockers sla-res))
+
+          (and shoheki-res (not (:ok? shoheki-res)))
+          (into (:blockers shoheki-res)))]
     {:admissible? (empty? blockers)
      :blockers blockers
      :service sv

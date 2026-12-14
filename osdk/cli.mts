@@ -122,6 +122,13 @@ export async function runValidate(): Promise<void> {
       userConsentRecorded: true,
       amendmentStatus: "lawyer-personally-amended",
       referralFeeTaken: false,
+      honninSentakuShoko: "honnin-chokusetsu-nyuryoku:syn-001",
+      kohoSuisenNashi: true,
+      mukakoSoshin: true,
+      o9JimushoNaiGentei: true,
+      chokaiJotai: "seijo",
+      gaibuKenshoJotai: "verified",
+      evaluatedAt: "2026-12-15T00:00:00Z",
     },
     { $returnEdits: true },
   );

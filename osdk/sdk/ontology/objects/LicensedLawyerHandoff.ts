@@ -19,9 +19,17 @@ export namespace LicensedLawyerHandoff {
   export type PropertyKeys =
     | 'amendmentStatus'
     | 'caseId'
+    | 'chokaiJotai'
+    | 'chokaiKokuchiAt'
+    | 'evaluatedAt'
+    | 'gaibuKenshoJotai'
     | 'handoffId'
+    | 'honninSentakuShoko'
+    | 'kohoSuisenNashi'
     | 'lawyerJurisdiction'
     | 'licenseVerified'
+    | 'mukakoSoshin'
+    | 'o9JimushoNaiGentei'
     | 'referralFeeTaken'
     | 'userConsentRecorded'
     | 'userSelectedLawyerId';
@@ -46,9 +54,45 @@ export namespace LicensedLawyerHandoff {
     /**
      *   property status: active
      *
+     *   display name: 'ChokaiJotai'
+     */
+    readonly chokaiJotai: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChokaiKokuchiAt'
+     */
+    readonly chokaiKokuchiAt: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EvaluatedAt'
+     */
+    readonly evaluatedAt: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GaibuKenshoJotai'
+     */
+    readonly gaibuKenshoJotai: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'HandoffId'
      */
     readonly handoffId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'HonninSentakuShoko'
+     */
+    readonly honninSentakuShoko: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'KohoSuisenNashi'
+     */
+    readonly kohoSuisenNashi: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -61,6 +105,18 @@ export namespace LicensedLawyerHandoff {
      *   display name: 'LicenseVerified'
      */
     readonly licenseVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MukakoSoshin'
+     */
+    readonly mukakoSoshin: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'O9JimushoNaiGentei'
+     */
+    readonly o9JimushoNaiGentei: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -109,7 +165,7 @@ export interface LicensedLawyerHandoff extends $ObjectTypeDefinition {
     strictProps: LicensedLawyerHandoff.StrictProps;
     requiredProps: 'handoffId';
     apiName: 'LicensedLawyerHandoff';
-    description: 'User-initiated handoff to a user-selected licensed lawyer with explicit per-operation consent and zero referral fee.';
+    description: 'User-initiated handoff to a user-selected licensed lawyer with B10-6910-001 D9 fail-closed guards, explicit per-operation consent, zero referral fee, and S42.9.27 revocation check.';
     displayName: 'Licensed Lawyer Handoff';
     icon: {
       type: 'blueprint';
@@ -141,9 +197,45 @@ export interface LicensedLawyerHandoff extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ChokaiJotai'
+       */
+      chokaiJotai: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChokaiKokuchiAt'
+       */
+      chokaiKokuchiAt: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EvaluatedAt'
+       */
+      evaluatedAt: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GaibuKenshoJotai'
+       */
+      gaibuKenshoJotai: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'HandoffId'
        */
       handoffId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'HonninSentakuShoko'
+       */
+      honninSentakuShoko: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'KohoSuisenNashi'
+       */
+      kohoSuisenNashi: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -156,6 +248,18 @@ export interface LicensedLawyerHandoff extends $ObjectTypeDefinition {
        *   display name: 'LicenseVerified'
        */
       licenseVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MukakoSoshin'
+       */
+      mukakoSoshin: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'O9JimushoNaiGentei'
+       */
+      o9JimushoNaiGentei: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

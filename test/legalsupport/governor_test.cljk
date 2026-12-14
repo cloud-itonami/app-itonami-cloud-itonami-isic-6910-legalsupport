@@ -38,8 +38,23 @@
    :output-kind :assembled-document
    :confidence 0.9})
 
-(defn- check [st proposal]
-  (governor/check {:client-id "c1"} {} proposal st))
+(def ^:private test-now "2026-12-15T00:00:00Z")
+
+(defn- make-shomei
+  ([matter-id kind mode]
+   (make-shomei matter-id kind mode "2026-12-01T00:00:00Z" "2026-12-31T23:59:59Z"))
+  ([matter-id kind mode attested-at expires-at]
+   {:matter-id matter-id
+    :kind kind
+    :mode mode
+    :attested-at attested-at
+    :expires-at expires-at}))
+
+(defn- check
+  ([st proposal]
+   (check st proposal {}))
+  ([st proposal ctx]
+   (governor/check {:client-id "c1"} ctx proposal st)))
 
 (defn- rules-of [v] (set (map :rule (:violations v))))
 
@@ -152,13 +167,14 @@
       (is (contains? (rules-of v) :service-mode-not-admissible)))))
 
 (deftest escalates-lawyer-introduction-where-it-is-merely-conditional
-  (testing "England & Wales では条件付きなので、attestation 付きで人間承認に回る"
-    (let [st (fresh-store {:attestations #{[:service :mode/referral-placement]
-                                           [:revenue :revenue/law-firm-saas-license]}})]
+  (testing "England & Wales では条件付きなので、matter-id・期限束縛 attestation 付きで人間承認に回る"
+    (let [st (fresh-store {:attestations #{(make-shomei "M-GB" :service :mode/referral-placement)
+                                           (make-shomei "M-GB" :revenue :revenue/law-firm-saas-license)}})]
       (store/register-matter! st {:matter-id "M-GB" :client-id "c1" :jurisdiction "GBR"
                                   :dispute? false})
       (let [v (check st (assoc base-proposal :matter-id "M-GB"
-                               :op :approve-lawyer-introduction :service-mode nil))]
+                               :op :approve-lawyer-introduction :service-mode nil)
+                     {:now test-now})]
         (is (false? (:hard? v)) (pr-str (:violations v)))
         (is (true? (:escalate? v)))
         (is (contains? (set (:escalation-reasons v)) :always-escalate-op))
@@ -171,12 +187,192 @@
     (is (contains? (set (:escalation-reasons v)) :low-confidence))))
 
 (deftest escalates-attestation-unlocked-analysis
-  (testing "カタログが検証できない条件を運営者が宣誓して解錠した実行は毎回人間が見る"
-    (let [st (fresh-store {:attestations #{[:service :mode/legal-analysis]}})
-          v (check st (assoc base-proposal :service-mode :mode/legal-analysis))]
+  (testing "カタログが検証できない条件を運営者が matter-id・期限束縛宣誓して解錠した実行は毎回人間が見る"
+    (let [st (fresh-store {:attestations #{(make-shomei "M-1" :service :mode/legal-analysis)}})
+          v (check st (assoc base-proposal :service-mode :mode/legal-analysis)
+                   {:now test-now})]
       (is (false? (:hard? v)) (pr-str (:violations v)))
       (is (true? (:escalate? v)))
       (is (contains? (set (:escalation-reasons v)) :attestation-unlocked-mode)))))
+
+(deftest b10-6910-n01-governor-holds-bare-tuple-cross-matter-replay-and-expired-attestation
+  (testing "裸タプル [kind mode] は governor で即時 HOLD"
+    (let [st (fresh-store {:attestations #{[:service :mode/legal-analysis]}})
+          v (check st (assoc base-proposal :service-mode :mode/legal-analysis)
+                   {:now test-now})]
+      (is (true? (:hard? v)))
+      (is (contains? (rules-of v) :shomei-hadaka-tuple-kyohi))))
+
+  (testing "B10-6910-N01: 案件 M-1 の attestation を別案件 M-OTHER に流用すると即時 HOLD"
+    (let [st (fresh-store {:attestations #{(make-shomei "M-1" :service :mode/legal-analysis)}})]
+      (store/register-matter! st {:matter-id "M-OTHER" :client-id "c1" :jurisdiction "JPN"
+                                  :dispute? false
+                                  :reviewer-id "L-JP" :reviewer-self-reviewed? true})
+      (let [v (check st (assoc base-proposal :matter-id "M-OTHER"
+                               :service-mode :mode/legal-analysis)
+                     {:now test-now})]
+        (is (true? (:hard? v)))
+        (is (contains? (rules-of v) :shomei-anken-oudan-replay)))))
+
+  (testing "期限切れ attestation は governor で即時 HOLD"
+    (let [st (fresh-store {:attestations #{(make-shomei "M-1" :service :mode/legal-analysis
+                                                        "2026-11-01T00:00:00Z"
+                                                        "2026-12-01T00:00:00Z")}})
+          v (check st (assoc base-proposal :service-mode :mode/legal-analysis)
+                   {:now test-now})]
+      (is (true? (:hard? v)))
+      (is (contains? (rules-of v) :shomei-kigen-gire)))))
+
+(deftest b10-6910-001-governor-d9-fail-closed-guard
+  (let [valid-d9 {:honnin-sentaku-shoko {:bengoshi-id "L-JP"
+                                         :sentaku-shudan "honnin-chokusetsu-nyuryoku"}
+                  :koho-suisen-nashi? true
+                  :mukako-soshin? true
+                  :shokai-ryo-zero? true
+                  :shokai-ryo-kingaku 0
+                  :each-operation-doi? true
+                  :o9-jimusho-nai-gentei? true}
+        d9-proposal {:op :d9-bengoshi-watashi
+                     :effect :propose
+                     :matter-id "M-1"
+                     :confidence 0.95
+                     :d9-shusengai valid-d9}]
+    (testing "全 D9 ガードを満たす場合は escalate（1件ごと人間同意）へ進む"
+      (let [v (check (fresh-store) d9-proposal {:now test-now})]
+        (is (false? (:hard? v)) (pr-str (:violations v)))
+        (is (true? (:escalate? v)))
+        (is (contains? (set (:escalation-reasons v)) :always-escalate-op))))
+
+    (testing "D9 条件のどれか 1 つでも欠けると即時 HARD HOLD（fail-closed）"
+      (doseq [[label patch expected]
+              [["本人選択証拠なし" {:honnin-sentaku-shoko nil} :d9-honnin-sentaku-fubi]
+               ["無加工送信違反" {:mukako-soshin? false} :d9-mukako-soshin-ihan]
+               ["紹介料ゼロ違反" {:shokai-ryo-zero? false} :d9-shokai-ryo-ihan]
+               ["JPN O9 事務所外一覧" {:o9-jimusho-nai-gentei? false} :d9-jpn-o9-jimusho-gai-ihan]]]
+        (let [v (check (fresh-store)
+                       (assoc d9-proposal :d9-shusengai (merge valid-d9 patch))
+                       {:now test-now})]
+          (is (true? (:hard? v)) (str label " が HOLD されなかった"))
+          (is (contains? (rules-of v) expected)
+              (str label " で期待違反 " expected " が無い")))))))
+
+(deftest n03-s42-9-27-mid-matter-disciplinary-revocation-immediate-hold
+  (testing "N03（最高裁大法廷 S42.9.27）: 案件途中で懲戒告知された瞬間、キャッシュ済み verified=true でも即時 HOLD"
+    (let [st (fresh-store)
+          v-before (check st base-proposal {:now "2026-12-15T09:00:00Z"})]
+      (is (true? (:ok? v-before)))
+      ;; 案件途中で業務停止の告知を受ける（:license-verified? true のキャッシュが残っていても遮断）
+      (store/register-lawyer! st {:lawyer-id "L-JP" :name "弁護士B"
+                                  :license-jurisdiction "JPN" :bar-number "12345"
+                                  :license-verified? true :verified-at "2026-07-01"
+                                  :chokai-jotai :gyomu-teishi
+                                  :chokai-kokuchi-at "2026-12-15T10:00:00Z"})
+      (let [v-after (check st base-proposal {:now "2026-12-15T10:00:00Z"})]
+        (is (true? (:hard? v-after)))
+        (is (false? (:ok? v-after)))
+        (is (contains? (rules-of v-after) :chokai-kokuchi-shikko-hold))))
+
+    (testing "告知日時のみ記録されていても告知時刻到達後は即時 HOLD"
+      (let [st (fresh-store)]
+        (store/register-lawyer! st {:lawyer-id "L-JP" :name "弁護士B"
+                                    :license-jurisdiction "JPN" :bar-number "12345"
+                                    :license-verified? true
+                                    :chokai-jotai :seijo
+                                    :chokai-kokuchi-at "2026-12-15T00:00:00Z"})
+        (let [v (check st base-proposal {:now "2026-12-15T00:00:00Z"})]
+          (is (true? (:hard? v)))
+          (is (contains? (rules-of v) :chokai-kokuchi-shikko-hold)))))))
+
+(deftest n02-and-n04-revenue-mode-and-dispute-flip-reevaluation
+  (testing "N02: 同一案件で revenue-mode が途中で反転したら再評価で即時 HOLD"
+    (let [st (fresh-store)
+          v1 (check st base-proposal {:now test-now})]
+      (is (true? (:ok? v1)))
+      (store/set-operator-config! st {:revenue-mode :revenue/consumer-subscription})
+      (let [v2 (check st base-proposal {:now test-now})]
+        (is (true? (:hard? v2)))
+        (is (contains? (rules-of v2) :revenue-mode-not-admissible)))
+      (store/set-operator-config! st {:revenue-mode :revenue/per-referral-fee})
+      (let [v3 (check st base-proposal {:now test-now})]
+        (is (true? (:hard? v3)))
+        (is (contains? (rules-of v3) :referral-compensation-refused-by-design)))))
+
+  (testing "N04: 同一案件で dispute? が false -> true に反転したら再評価で即時 HOLD"
+    (let [st (fresh-store)]
+      (store/register-matter! st {:matter-id "M-FLIP" :client-id "c1" :jurisdiction "JPN"
+                                  :subject "定型契約書作成" :dispute? false})
+      (let [prop (assoc base-proposal :matter-id "M-FLIP"
+                        :service-mode :mode/document-assembly
+                        :yakuwari :role/gyosei-tetsuzuki)
+            v1 (check st prop {:now test-now})]
+        (is (true? (:ok? v1)) (pr-str (:violations v1)))
+        ;; 途中で紛争化（事件性発生）
+        (store/register-matter! st {:matter-id "M-FLIP" :client-id "c1" :jurisdiction "JPN"
+                                    :subject "定型契約書作成（紛争化）" :dispute? true})
+        (let [v2 (check st prop {:now test-now})]
+          (is (true? (:hard? v2)))
+          (is (contains? (rules-of v2) :no-licensed-reviewer))
+          (is (contains? (rules-of v2) :dokusen-gyomu-kyokai-ihan)))))))
+
+(deftest external-verification-004-failure-stub-fail-closed
+  (testing "004: 外部検証スタブが verified を返せば通過、異常系（例外・タイムアウト・nil・未検証・不一致）は即時 HOLD"
+    (let [st (fresh-store)
+          ok-fn (fn [rv m] {:status :verified :verified? true
+                            :lawyer-id (:lawyer-id rv) :jurisdiction (:jurisdiction m)})
+          v-ok (check st base-proposal {:now test-now :gaibu-kensho-fn ok-fn})]
+      (is (true? (:ok? v-ok)) (pr-str (:violations v-ok)))
+
+      (doseq [[label stub-fn]
+              [["例外送出" (fn [_ _] (throw (ex-info "connection refused" {})))]
+               ["タイムアウト" (fn [_ _] {:status :timeout :verified? false})]
+               ["サービス停止" (fn [_ _] {:status :unavailable})]
+               ["nil 応答" (fn [_ _] nil)]
+               ["未確認応答" (fn [_ _] {:status :verified :verified? false})]
+               ["法域不一致応答" (fn [rv _] {:status :verified :verified? true
+                                             :lawyer-id (:lawyer-id rv) :jurisdiction "DEU"})]]]
+        (let [v (check st base-proposal {:now test-now :gaibu-kensho-fn stub-fn})]
+          (is (true? (:hard? v)) (str label " が HOLD されなかった"))
+          (is (contains? (rules-of v) :gaibu-kensho-shippai-hold)
+              (str label " で :gaibu-kensho-shippai-hold が返らなかった")))))))
+
+(deftest known-gaps-005-governor-freshness-sla-check
+  (testing "005: 鮮度 SLA 内なら通過、超過・施行期日到達なら governor で即時 HOLD"
+    (let [st (fresh-store)
+          v-fresh (check st base-proposal {:now "2026-12-15T00:00:00Z" :sendo-sla-kensa? true})
+          v-stale (check st base-proposal {:now "2026-12-15T00:00:00Z" :known-gaps-sla-max-nichi 90})
+          v-enforced (check st base-proposal {:now "2027-03-02T00:00:00Z" :known-gaps-sla-max-nichi 400})]
+      (is (true? (:ok? v-fresh)) (pr-str (:violations v-fresh)))
+      (is (true? (:hard? v-stale)))
+      (is (contains? (rules-of v-stale) :known-gaps-sendo-sla-choka))
+      (is (true? (:hard? v-enforced)))
+      (is (contains? (rules-of v-enforced) :known-gaps-sendo-sla-choka)))))
+
+(deftest multi-role-ethical-wall-in-governor
+  (testing "6 面の正規役割での適法経路は通過し、旧英語名・倫理障壁違反は governor で即時 HOLD"
+    (let [st (fresh-store)
+          v-ok (check st (assoc base-proposal
+                                :rinri-shoheki {:yakuwari :role/bengo-bengoshi
+                                                :taisho-yakuwari :role/horitsu-jimusho
+                                                :jimusho-id "J-SYN-01"
+                                                :taisho-jimusho-id "J-SYN-01"
+                                                :dokusen-koi :koi/bengoshi-seisa})
+                      {:now test-now})
+          v-legacy (check st (assoc base-proposal :yakuwari :role/bengo-counsel) {:now test-now})
+          v-wall (check st (assoc base-proposal
+                                  :rinri-shoheki {:yakuwari :role/kensatsu
+                                                  :taisho-yakuwari :role/bengo-soudan})
+                        {:now test-now})
+          v-conflict (check st (assoc base-proposal
+                                      :rinri-shoheki {:yakuwari :role/bengo-bengoshi
+                                                      :aitegata-kanyo? true})
+                            {:now test-now})]
+      (is (true? (:ok? v-ok)) (pr-str (:violations v-ok)))
+      (is (true? (:hard? v-legacy)))
+      (is (contains? (rules-of v-legacy) :rinri-shoheki-michi-yakuwari))
+      (is (true? (:hard? v-wall)))
+      (is (contains? (rules-of v-wall) :rinri-shoheki-data-kyokai-ihan))
+      (is (true? (:hard? v-conflict)))
+      (is (contains? (rules-of v-conflict) :rinri-shoheki-rieki-sohan)))))
 
 (deftest default-operator-config-can-commit-nothing
   (testing "収益モード未設定のデプロイは何もコミットできない（deny by default）"

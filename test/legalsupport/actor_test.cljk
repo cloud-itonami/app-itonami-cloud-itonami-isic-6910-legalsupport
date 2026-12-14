@@ -64,13 +64,18 @@
       (is (empty? (store/records-of st "c1"))))))
 
 (deftest interrupts-attested-analysis-then-commits-on-human-approval
-  (testing "運営者の宣誓でのみ解錠されたモードは、実行ごとに人間承認で止まる"
+  (testing "運営者の matter-id・期限束縛宣誓でのみ解錠されたモードは、実行ごとに人間承認で止まる"
     (let [st (fresh-store)
-          _ (store/set-operator-config! st {:attestations #{[:service :mode/legal-analysis]}})
+          _ (store/set-operator-config!
+             st {:attestations #{{:matter-id "M-1"
+                                  :kind :service
+                                  :mode :mode/legal-analysis
+                                  :attested-at "2026-12-01T00:00:00Z"
+                                  :expires-at "2026-12-31T23:59:59Z"}}})
           graph (actor/build-graph {:store st})
           request {:client-id "c1" :op :approve-document-preparation :stake :low
                    :matter-id "M-1" :service-mode :mode/legal-analysis}
-          interrupted (actor/run-request! graph request {} "thread-5")]
+          interrupted (actor/run-request! graph request {:now "2026-12-15T00:00:00Z"} "thread-5")]
       (is (= :interrupted (:status interrupted)))
       (is (empty? (store/records-of st "c1")))
       (let [resumed (actor/approve! graph "thread-5")]

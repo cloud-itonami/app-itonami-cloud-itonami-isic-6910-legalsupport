@@ -2,12 +2,12 @@
   "ontologyRid": "ri.ontology.main.ontology.isic-6910-legalsupport",
   "ontologyApiName": "isic-6910-legalsupport",
   "ontologyDisplayName": "ISIC-6910 Legal Support Ontology",
-  "ontologySha256": "24b5a97e29381b72443e07dfcbf7d39df321d23f016006432bce79c52c962f04",
-  "sdkTreeSha256": "3a5d449071b1e9b1062eb680e92adc5c7ce518b3713bf78a92ad7536163e8e2b",
-  "fileCount": 23,
-  "objectTypeCount": 8,
-  "linkTypeCount": 16,
-  "actionTypeCount": 8,
+  "ontologySha256": "a7be79f6c32f8891ae3fc95620b2c15f61070855285ba13aa2fc3133e7e0db73",
+  "sdkTreeSha256": "f6fbcef3f8e4b525b9036cbe9c84b3c95982983dc5ffd1d22fd4c41db6750453",
+  "fileCount": 27,
+  "objectTypeCount": 10,
+  "linkTypeCount": 20,
+  "actionTypeCount": 10,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
@@ -15,11 +15,15 @@
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "bb076a002e585f540809ed08e8e9de20090724ff1565fc0cd2a0dc8cb69fe945"
+      "sha256": "5980d11f9849058515e1bb85202fc03bcdd9b1f63fecea510a45c13267938fee"
     },
     {
       "path": "sdk/ontology/actions.ts",
-      "sha256": "5b14dfd1904f7ca47ebf0bd7d82fe9d9c2b023b9301f6f27ef1607511f2c47a1"
+      "sha256": "713c19e1a1e18db1b404a973be5e9d6dfda5fa2662d9fc5be8e0f4271a7fee53"
+    },
+    {
+      "path": "sdk/ontology/actions/createAnkenShomei.ts",
+      "sha256": "9c3405ba794dee4812513704f6128274270f8ae72827e809e5be729fb0ab792e"
     },
     {
       "path": "sdk/ontology/actions/createDocumentAssemblyDraft.ts",
@@ -35,19 +39,23 @@
     },
     {
       "path": "sdk/ontology/actions/createLegalSupportCase.ts",
-      "sha256": "1a2d2b2994b32beb122c6022fca8d4dab97f8451d9a3af083f1aad921344145a"
+      "sha256": "3a71bbb258c9cbcbf2b0f86e124bc45274971d8472ac59ed70a4c99e478670af"
     },
     {
       "path": "sdk/ontology/actions/createLicensedLawyerHandoff.ts",
-      "sha256": "40cb399b35fbddeb4ad7eb85be162763ac34e895fc4392f5ca4ce9203fad577f"
+      "sha256": "c9d66e4958a9628311562798896016b6e7ebd4da00b267619f0d4df8ae5a8aad"
     },
     {
       "path": "sdk/ontology/actions/createRevenueGatePolicy.ts",
       "sha256": "da8e87f808642f09925771248b9c3c07529a9f47a15054d581bd4f47b578a5cb"
     },
     {
+      "path": "sdk/ontology/actions/createRinriShohekiKensa.ts",
+      "sha256": "f59e5bae6fd91384d7d312e48a8a25130cfb019c6c61ec6183ed997e2362e923"
+    },
+    {
       "path": "sdk/ontology/actions/modifyLegalSupportCase.ts",
-      "sha256": "a69d8aabfe37c907470d59df84fa7c1db23ceefb47ad71bd87d320df82d07528"
+      "sha256": "01cbb2205f9dd2b0fc5beaf3f8b77cc24680746a5f4cef1fc3eb0e6d61001efb"
     },
     {
       "path": "sdk/ontology/actions/recordGovernorDecisionReceipt.ts",
@@ -63,7 +71,11 @@
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "285c9538ed2c347f58f6681909f09d0913d3060e308b36d5bd57a2575c507dcc"
+      "sha256": "ecf88412f5234bba3fd6d51ff86f65cb9d33fa35f7d98c1eba6ab67c1590069f"
+    },
+    {
+      "path": "sdk/ontology/objects/AnkenShomei.ts",
+      "sha256": "02cbb2d7f0e98901b0709abd0cd31e0dcf4dd061d40154fa599ce8cbbf5ac3dd"
     },
     {
       "path": "sdk/ontology/objects/DocumentAssemblyDraft.ts",
@@ -87,15 +99,19 @@
     },
     {
       "path": "sdk/ontology/objects/LegalSupportCase.ts",
-      "sha256": "ca05fb81367516bb4eb20d35d35902beaf6e4cb327c0c1bfca02e93286029cf8"
+      "sha256": "1ec5603c386ec8515de51e7ad985eb0f8080e8667855ac9c4aea4241a29ea212"
     },
     {
       "path": "sdk/ontology/objects/LicensedLawyerHandoff.ts",
-      "sha256": "d34dd5bb1c402efb3b9f1d1f4ea42eaf78302c05a1aafd789541c57961d0c4a0"
+      "sha256": "944620fd5016b66003a2593d9d352f5498cae7df65674b98ab8b060b6654ef8a"
     },
     {
       "path": "sdk/ontology/objects/RevenueGatePolicy.ts",
       "sha256": "adead0b6b47d85085265583511d5f54cfad95a60c85f393af6820e562e348cb3"
+    },
+    {
+      "path": "sdk/ontology/objects/RinriShohekiKensa.ts",
+      "sha256": "7925d695ef6e7880b63dac80bed54bc620d793aca95693e78c33534884b8512d"
     },
     {
       "path": "sdk/ontology/queries.ts",

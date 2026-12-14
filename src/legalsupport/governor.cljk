@@ -75,7 +75,15 @@
 (def confidence-floor 0.6)
 
 (def ^:private always-escalate-ops
-  #{:approve-lawyer-introduction :approve-jurisdiction-onboarding})
+  #{:approve-lawyer-introduction
+    :approve-jurisdiction-onboarding
+    :d9-bengoshi-watashi})
+
+(def chokai-shikko-jotai
+  "最高裁大法廷 S42.9.27 判決（懲戒は告知時に即座に効力発生）に基づき、
+  即時 HOLD を発動する懲戒・登録抹消状態。"
+  #{:gyomu-teishi :taikai-meirei :jomei :toroku-massho :shikko
+    :suspended :revoked :disbarred})
 
 (def reviewer-requirements
   "What must be true of the assigned lawyer for the deferral to hold,
@@ -94,14 +102,69 @@
   jurisdiction whose rules differ."
   #{:req/licence-verified :req/same-jurisdiction :req/personally-decided})
 
-(defn- reviewer-violations
-  "Checks 5 and 6. `m` is the matter, `rv` the assigned lawyer record.
+(defn chokai-shikko-ihan
+  "N03: 最高裁大法廷昭和42年9月27日判決（弁護士懲戒処分の効力は告知時に発生）
+  を踏まえ、案件途中の業務停止・退会命令・除名・登録抹消を即時 HARD HOLD とする。
+  キャッシュ済み `:license-verified? true` より常に優先して fail-closed で遮断する。"
+  [rv now]
+  (when rv
+    (let [jotai (or (:chokai-jotai rv) (:disciplinary-status rv))
+          kokuchi-at (or (:chokai-kokuchi-at rv) (:revoked-at rv))
+          kokuchi-ms (when (some? kokuchi-at) (adm/parse-iso8601-ms kokuchi-at))
+          now-ms (when (some? now) (adm/parse-iso8601-ms now))
+          jotai-shikko? (and (some? jotai)
+                             (not (contains? #{:seijo :active} jotai)))
+          kokuchi-shikko? (and (some? kokuchi-at)
+                               (or (nil? kokuchi-ms)
+                                   (nil? now-ms)
+                                   (<= kokuchi-ms now-ms)))]
+      (when (or jotai-shikko? kokuchi-shikko?)
+        [{:rule :chokai-kokuchi-shikko-hold
+          :detail (str "N03（最高裁大法廷 S42.9.27 判決）: 弁護士 "
+                       (pr-str (:lawyer-id rv))
+                       " に懲戒処分・失効告知（jotai=" (pr-str jotai)
+                       ", kokuchi-at=" (pr-str kokuchi-at)
+                       "）があるため告知時点で即時 HOLD とする。")}]))))
 
-  Whether a reviewer is needed at all is this actor's question (it turns
-  on the service mode and on 事件性), so that stays here. What must be
-  true of the reviewer once one is named is the fleet-wide question, so
-  that goes to `cloud-itonami.licensed-operator.licensee`."
-  [m rv service-mode]
+(defn gaibu-kensho-ihan
+  "004: 外部資格照合スタブ・契約の異常系（例外・タイムアウト・nil・未確認・失効応答）を
+  キャッシュ済み `:license-verified? true` にフォールバックさせず fail-closed で HOLD する。"
+  [rv m context cfg]
+  (let [vfn (or (:gaibu-kensho-fn context) (:gaibu-kensho-fn cfg))
+        raw-res (cond
+                  (fn? vfn)
+                  (try
+                    (vfn rv m)
+                    (catch #?(:clj Throwable :cljs :default) e
+                      {:status :error :error (str e)}))
+
+                  (contains? context :gaibu-kensho)
+                  (:gaibu-kensho context)
+
+                  (contains? rv :gaibu-kensho)
+                  (:gaibu-kensho rv)
+
+                  :else ::not-configured)]
+    (when (not= ::not-configured raw-res)
+      (let [ok? (and (map? raw-res)
+                     (= :verified (:status raw-res))
+                     (true? (:verified? raw-res))
+                     (not (contains? chokai-shikko-jotai (:chokai-jotai raw-res)))
+                     (or (nil? (:lawyer-id raw-res))
+                         (= (:lawyer-id rv) (:lawyer-id raw-res)))
+                     (or (nil? (:jurisdiction raw-res))
+                         (= (:jurisdiction m) (:jurisdiction raw-res))))]
+        (when-not ok?
+          [{:rule :gaibu-kensho-shippai-hold
+            :detail (str "004 外部資格検証異常（fail-closed）: 弁護士 "
+                         (pr-str (:lawyer-id rv))
+                         " の外部照合が検証成功を返さなかったため HOLD する（応答: "
+                         (pr-str raw-res) "）。")}])))))
+
+(defn- reviewer-violations
+  "Checks 5, 6, N03 (S42.9.27 revocation), and 004 (external verification
+  fail-closed). `m` is the matter, `rv` the assigned lawyer record."
+  [m rv service-mode now context cfg]
   (let [needs? (or (adm/requires-licensed-reviewer? service-mode)
                    (adm/machine-legal-processing? service-mode)
                    (boolean (:dispute? m)))
@@ -110,20 +173,27 @@
               "当該モードは有資格弁護士の精査を前提に成立する"
               (adm/machine-legal-processing? service-mode)
               "機械が個別事案の法的処理を行うモードである"
-              :else "当該 matter に事件性（紛争）がある")]
-    (when needs?
-      (if (nil? rv)
-        ;; 空レコードを commons に渡せば3件の要件違反が返るが、ここでは
-        ;; 「なぜレビュアーが要るのか」を1件で伝えるほうが読み手に親切。
-        [{:rule :no-licensed-reviewer
-          :detail (str why "が、レビュー担当弁護士が未登録である。")}]
-        (lic/verify {:holder/id (:lawyer-id rv)
-                     :holder/licence-jurisdiction (:license-jurisdiction rv)
-                     :holder/licence-verified? (:license-verified? rv)}
-                    {:matter/id (:matter-id m)
-                     :matter/jurisdiction (:jurisdiction m)
-                     :matter/personally-decided? (:reviewer-self-reviewed? m)}
-                    reviewer-requirements)))))
+              :else "当該 matter に事件性（紛争）がある")
+        chokai-vs (chokai-shikko-ihan rv now)]
+    (cond-> []
+      (seq chokai-vs)
+      (into chokai-vs)
+
+      (and needs? (nil? rv))
+      (conj {:rule :no-licensed-reviewer
+             :detail (str why "が、レビュー担当弁護士が未登録である。")})
+
+      (and needs? (some? rv))
+      (into (lic/verify {:holder/id (:lawyer-id rv)
+                         :holder/licence-jurisdiction (:license-jurisdiction rv)
+                         :holder/licence-verified? (:license-verified? rv)}
+                        {:matter/id (:matter-id m)
+                         :matter/jurisdiction (:jurisdiction m)
+                         :matter/personally-decided? (:reviewer-self-reviewed? m)}
+                        reviewer-requirements))
+
+      (and needs? (some? rv))
+      (into (gaibu-kensho-ihan rv m context cfg)))))
 
 (def ^:private prep-ops
   #{:approve-document-preparation :approve-procedure-support})
@@ -140,15 +210,58 @@
     (= :approve-lawyer-introduction op) :mode/referral-placement
     :else nil))
 
-(defn- hard-violations [{:keys [request proposal]} client-record m rv cfg]
+(defn- extract-rinri-shoheki [request context proposal m]
+  (let [base (or (:rinri-shoheki proposal)
+                 (:rinri-shoheki context)
+                 (:rinri-shoheki request)
+                 (:rinri-shoheki m))
+        yakuwari (or (:yakuwari base)
+                     (:yakuwari proposal)
+                     (:yakuwari context)
+                     (:yakuwari request)
+                     (:yakuwari m))]
+    (when (or (some? base) (some? yakuwari))
+      (merge {:yakuwari yakuwari
+              :service-mode (:service-mode proposal)
+              :dispute? (boolean (:dispute? m))}
+             (when (map? base) base)))))
+
+(defn- hard-violations [{:keys [request context proposal]} client-record m rv cfg]
   (let [{:keys [op]} proposal
         prep? (contains? prep-ops op)
+        d9-op? (= :d9-bengoshi-watashi op)
+        d9-payload (or (:d9-shusengai proposal) (:d9-shusengai context))
+        needs-matter? (or (some? (gated-service-mode proposal)) d9-op?)
         gated (gated-service-mode proposal)
+        now (or (:now context) (:now request) (:now cfg))
+        sla-enabled? (or (true? (:sendo-sla-kensa? context))
+                         (true? (:sendo-sla-kensa? cfg))
+                         (some? (:known-gaps-sla-max-nichi context))
+                         (some? (:known-gaps-sla-max-nichi cfg)))
+        sla-max (or (:known-gaps-sla-max-nichi context)
+                    (:known-gaps-sla-max-nichi cfg))
         eval-res (when (and gated m)
-                   (adm/evaluate {:jurisdiction (:jurisdiction m)
-                                  :service-mode gated
-                                  :revenue-mode (:revenue-mode cfg)
-                                  :attestations (:attestations cfg)}))]
+                   (adm/evaluate (cond-> {:jurisdiction (:jurisdiction m)
+                                          :service-mode gated
+                                          :revenue-mode (:revenue-mode cfg)
+                                          :matter-id (:matter-id m)
+                                          :now now
+                                          :attestations (:attestations cfg)}
+                                   sla-enabled? (assoc :sendo-sla-kensa? true)
+                                   (some? sla-max) (assoc :known-gaps-sla-max-nichi sla-max))))
+        d9-res (when (or d9-op? (some? d9-payload))
+                 (adm/d9-shusengai-kensa
+                  (when (map? d9-payload)
+                    (merge {:jurisdiction (:jurisdiction m)
+                            :revenue-mode (:revenue-mode cfg)}
+                           d9-payload))))
+        sla-only-res (when (and sla-enabled? m (nil? eval-res))
+                       (adm/sendo-sla-kensa (:jurisdiction m) now
+                                            (cond-> {}
+                                              (some? sla-max) (assoc :max-nichi sla-max))))
+        shoheki-in (extract-rinri-shoheki request context proposal m)
+        shoheki-res (when (some? shoheki-in)
+                      (adm/rinri-shoheki-kensa shoheki-in))]
     (cond-> []
       (nil? client-record)
       (conj {:rule :no-client :detail "未登録 client"})
@@ -158,28 +271,49 @@
              :detail (str "effect は :propose のみ許可（governor は提出・申立て・送達・"
                           "支払いを直接実行しない）")})
 
-      (and gated (nil? m))
-      (conj {:rule :unknown-matter :detail "未登録 matter への作業準備・取次ぎは不可"})
+      (and needs-matter? (nil? m))
+      (conj {:rule :unknown-matter :detail "未登録 matter への作業準備・取次ぎ・D9送付は不可"})
 
-      (and gated m (not= (:client-id m) (:client-id request)))
+      (and needs-matter? m (not= (:client-id m) (:client-id request)))
       (conj {:rule :matter-wrong-client :detail "matter が別 client のもの"})
+
+      (and d9-op? (contains? adm/forbidden-revenue-modes (:revenue-mode cfg)))
+      (conj {:rule :referral-compensation-refused-by-design
+             :detail (str "収益モード " (pr-str (:revenue-mode cfg))
+                          " は法域を問わず本製品の設計上拒否する。")})
 
       (seq (:blockers eval-res))
       (into (:blockers eval-res))
 
+      (and d9-res (not (:ok? d9-res)))
+      (into (:blockers d9-res))
+
+      (and sla-only-res (not (:ok? sla-only-res)))
+      (into (:blockers sla-only-res))
+
+      (and shoheki-res (not (:ok? shoheki-res)))
+      (into (:blockers shoheki-res))
+
       (and prep? m)
-      (into (reviewer-violations m rv (:service-mode proposal))))))
+      (into (reviewer-violations m rv (:service-mode proposal) now context cfg))
+
+      ;; D9 送付でも割り当て済み弁護士に懲戒告知がある場合は即時 HOLD（S42.9.27）
+      (and d9-op? m rv)
+      (into (chokai-shikko-ihan rv now)))))
 
 (defn check
   "Assess a proposal against `request`/`context`/`proposal` and a `store`
   implementing `legalsupport.store/Store`. Pure — never mutates the
-  store, never files or submits anything, never contacts a lawyer."
-  [request _context proposal store]
+  store, never files or submits anything, never contacts a lawyer.
+  Always re-reads live `operator-config`, `matter`, and `lawyer` records
+  from `store` so mid-matter flips (`revenue-mode`, `dispute?`,
+  disciplinary revocation) take effect immediately."
+  [request context proposal store]
   (let [cfg (store/operator-config store)
         client-record (store/client store (:client-id request))
         m (some->> (:matter-id proposal) (store/matter store))
         rv (when m (store/assigned-reviewer store m))
-        hard (hard-violations {:request request :proposal proposal}
+        hard (hard-violations {:request request :context context :proposal proposal}
                               client-record m rv cfg)
         hard? (boolean (seq hard))
         conf (or (:confidence proposal) 0.0)

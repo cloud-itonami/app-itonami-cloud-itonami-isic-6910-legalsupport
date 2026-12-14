@@ -17,10 +17,13 @@ import {
   $Actions,
   $Objects,
   $ontologyRid,
+  AnkenShomei,
+  createAnkenShomei,
   createDocumentAssemblyDraft,
   createLegalSupportCase,
   createLicensedLawyerHandoff,
   createRevenueGatePolicy,
+  createRinriShohekiKensa,
   DocumentAssemblyDraft,
   GovernorDecisionReceipt,
   JurisdictionRule,
@@ -28,8 +31,10 @@ import {
   LegalJurisdiction,
   LegalSupportCase,
   LicensedLawyerHandoff,
+  modifyLegalSupportCase,
   recordGovernorDecisionReceipt,
   RevenueGatePolicy,
+  RinriShohekiKensa,
 } from "./sdk/dist/index.js";
 
 const osdkDir = import.meta.dirname;
@@ -206,7 +211,7 @@ describe("Palantir Foundry OSDK conformance (ISIC-6910 Legal Support)", () => {
     );
     assert.equal(draftExec.type, "edits");
 
-    // 4. Create LicensedLawyerHandoff (ADR O1/D9: user-selected lawyer, explicit consent, referralFeeTaken=false).
+    // 4. Create LicensedLawyerHandoff (ADR O1/D9: user-selected lawyer, explicit consent, zero referral fee, D9 guards).
     const handoffExec = await runtime.client(createLicensedLawyerHandoff).applyAction(
       {
         handoffId: "handoff:jpn:2026-001",
@@ -217,6 +222,13 @@ describe("Palantir Foundry OSDK conformance (ISIC-6910 Legal Support)", () => {
         userConsentRecorded: true,
         amendmentStatus: "personally-reviewed-and-amended",
         referralFeeTaken: false,
+        honninSentakuShoko: "honnin-chokusetsu-nyuryoku:syn-001",
+        kohoSuisenNashi: true,
+        mukakoSoshin: true,
+        o9JimushoNaiGentei: true,
+        chokaiJotai: "seijo",
+        gaibuKenshoJotai: "verified",
+        evaluatedAt: "2026-12-15T00:00:00Z",
       },
       { $returnEdits: true },
     );
@@ -456,5 +468,371 @@ describe("Palantir Foundry OSDK conformance (ISIC-6910 Legal Support)", () => {
       ),
     );
     assert.equal(runtime.store.objects.LegalSupportCase.size, 0);
+  });
+
+  test("negative control 5 (B10-6910-N01): AnkenShomei enforces matter-id & expiry binding and rejects bare tuples, cross-matter replay, and expiry", async () => {
+    const runtime = await createLegalSupportRuntime();
+
+    // Register valid matter-bound AnkenShomei for case:A
+    const shomeiExec = await runtime.client(createAnkenShomei).applyAction(
+      {
+        shomeiId: "shomei:jpn:case-a",
+        caseId: "case:n01:A",
+        jurisdiction: "JPN",
+        shomeiKind: "service",
+        mode: "mode/legal-analysis",
+        attestedAt: "2026-12-01T00:00:00Z",
+        expiresAt: "2026-12-31T23:59:59Z",
+        status: "active",
+      },
+      { $returnEdits: true },
+    );
+    assert.equal(shomeiExec.type, "edits");
+
+    // Attempting to attest a prohibited mode in JPN must fail closed
+    const prohibitedShomei = await runtime.client(createAnkenShomei).applyAction(
+      {
+        shomeiId: "shomei:jpn:prohibited",
+        caseId: "case:n01:A",
+        jurisdiction: "JPN",
+        shomeiKind: "service",
+        mode: "mode/referral-placement",
+        attestedAt: "2026-12-01T00:00:00Z",
+        expiresAt: "2026-12-31T23:59:59Z",
+        status: "active",
+      },
+      { $validateOnly: true },
+    );
+    assert.equal(prohibitedShomei.result, "INVALID");
+
+    // Case A with matching shomeiId and valid evaluatedAt <= expiresAt succeeds
+    const validCase = await runtime.client(createLegalSupportCase).applyAction(
+      {
+        caseId: "case:n01:A",
+        jurisdiction: "JPN",
+        documentType: "contract-analysis",
+        serviceMode: "mode/legal-analysis",
+        revenueModelCode: "revenue/law-firm-saas-license",
+        disputeArisen: false,
+        egressPermitted: false,
+        credentialCardRef: "credcard:awai-vm/legal-n01-a",
+        status: "proposed",
+        shomeiId: "shomei:jpn:case-a",
+        evaluatedAt: "2026-12-15T00:00:00Z",
+      },
+      { $returnEdits: true },
+    );
+    assert.equal(validCase.type, "edits");
+
+    // Bare tuple shomeiId rejected fail-closed
+    const bareTuple = await runtime.client(createLegalSupportCase).applyAction(
+      {
+        caseId: "case:n01:bare",
+        jurisdiction: "JPN",
+        documentType: "contract-analysis",
+        serviceMode: "mode/legal-analysis",
+        revenueModelCode: "revenue/law-firm-saas-license",
+        disputeArisen: false,
+        egressPermitted: false,
+        credentialCardRef: "credcard:awai-vm/legal-n01-bare",
+        status: "proposed",
+        shomeiId: "[:service :mode/legal-analysis]",
+        evaluatedAt: "2026-12-15T00:00:00Z",
+      },
+      { $validateOnly: true },
+    );
+    assert.equal(bareTuple.result, "INVALID");
+    assert.ok(
+      bareTuple.submissionCriteria.some((c) =>
+        c.configuredFailureMessage?.includes("shomei-hadaka-tuple-kyohi"),
+      ),
+    );
+
+    // Cross-matter replay: case B reusing case A's AnkenShomei rejected fail-closed
+    const replay = await runtime.client(createLegalSupportCase).applyAction(
+      {
+        caseId: "case:n01:B",
+        jurisdiction: "JPN",
+        documentType: "contract-analysis",
+        serviceMode: "mode/legal-analysis",
+        revenueModelCode: "revenue/law-firm-saas-license",
+        disputeArisen: false,
+        egressPermitted: false,
+        credentialCardRef: "credcard:awai-vm/legal-n01-b",
+        status: "proposed",
+        shomeiId: "shomei:jpn:case-a",
+        evaluatedAt: "2026-12-15T00:00:00Z",
+      },
+      { $validateOnly: true },
+    );
+    assert.equal(replay.result, "INVALID");
+    assert.ok(
+      replay.submissionCriteria.some((c) =>
+        c.configuredFailureMessage?.includes("shomei-anken-oudan-replay"),
+      ),
+    );
+
+    // Expired attestation: evaluatedAt > expiresAt rejected fail-closed
+    const expired = await runtime.client(createLegalSupportCase).applyAction(
+      {
+        caseId: "case:n01:A",
+        jurisdiction: "JPN",
+        documentType: "contract-analysis",
+        serviceMode: "mode/legal-analysis",
+        revenueModelCode: "revenue/law-firm-saas-license",
+        disputeArisen: false,
+        egressPermitted: false,
+        credentialCardRef: "credcard:awai-vm/legal-n01-exp",
+        status: "proposed",
+        shomeiId: "shomei:jpn:case-a",
+        evaluatedAt: "2027-01-01T00:00:00Z",
+      },
+      { $validateOnly: true },
+    );
+    assert.equal(expired.result, "INVALID");
+    assert.ok(
+      expired.submissionCriteria.some((c) =>
+        c.configuredFailureMessage?.includes("shomei-kigen-gire"),
+      ),
+    );
+
+    const shomeiPage = await runtime.client(AnkenShomei).fetchPage();
+    assert.equal(shomeiPage.data.length, 1);
+  });
+
+  test("negative control 6 (B10-6910-001, N03, 004): D9 fail-closed guards, S42.9.27 revocation hold, and external verification failure on handoff", async () => {
+    const runtime = await createLegalSupportRuntime();
+
+    await runtime.client(createLegalSupportCase).applyAction(
+      {
+        caseId: "case:d9:001",
+        jurisdiction: "JPN",
+        documentType: "consultation-brief",
+        serviceMode: "mode/lawyer-reviewed",
+        revenueModelCode: "revenue/law-firm-saas-license",
+        disputeArisen: false,
+        egressPermitted: false,
+        credentialCardRef: "credcard:awai-vm/legal-d9-001",
+        status: "proposed",
+      },
+      { $returnEdits: true },
+    );
+
+    const validHandoff = {
+      handoffId: "handoff:d9:ok",
+      caseId: "case:d9:001",
+      userSelectedLawyerId: "bengoshi:syn-90001",
+      lawyerJurisdiction: "JPN",
+      licenseVerified: true,
+      userConsentRecorded: true,
+      amendmentStatus: "personally-reviewed-and-amended",
+      referralFeeTaken: false,
+      honninSentakuShoko: "honnin-chokusetsu-nyuryoku:syn-d9",
+      kohoSuisenNashi: true,
+      mukakoSoshin: true,
+      o9JimushoNaiGentei: true,
+      chokaiJotai: "seijo",
+      gaibuKenshoJotai: "verified",
+      evaluatedAt: "2026-12-15T00:00:00Z",
+    };
+
+    const cases: Array<[string, Record<string, unknown>, string]> = [
+      ["missing honninSentakuShoko", { honninSentakuShoko: "" }, "d9-honnin-sentaku-fubi"],
+      ["kohoSuisenNashi=false", { kohoSuisenNashi: false }, "d9-koho-suisen-kyohi"],
+      ["mukakoSoshin=false", { mukakoSoshin: false }, "d9-mukako-soshin-ihan"],
+      ["JPN O9 outside-firm list", { o9JimushoNaiGentei: false }, "d9-jpn-o9-jimusho-gai-ihan"],
+      ["N03 S42.9.27 gyomu-teishi", { chokaiJotai: "gyomu-teishi", chokaiKokuchiAt: "2026-12-15T00:00:00Z" }, "chokai-kokuchi-shikko-hold"],
+      ["004 external verification timeout", { gaibuKenshoJotai: "timeout" }, "gaibu-kensho-shippai-hold"],
+    ];
+
+    for (const [label, patch, expectedCode] of cases) {
+      const res = await runtime.client(createLicensedLawyerHandoff).applyAction(
+        { ...validHandoff, ...patch },
+        { $validateOnly: true },
+      );
+      assert.equal(res.result, "INVALID", `${label} must fail closed`);
+      assert.ok(
+        res.submissionCriteria.some((c) => c.configuredFailureMessage?.includes(expectedCode)),
+        `${label} must report ${expectedCode}`,
+      );
+    }
+  });
+
+  test("negative control 7 (N02, N03, N04, 004, 005): mid-matter flips and freshness SLA fail closed on modifyLegalSupportCase", async () => {
+    const runtime = await createLegalSupportRuntime();
+
+    await runtime.client(createLegalSupportCase).applyAction(
+      {
+        caseId: "case:flip:001",
+        jurisdiction: "JPN",
+        documentType: "standard-form",
+        serviceMode: "mode/document-assembly",
+        revenueModelCode: "revenue/law-firm-saas-license",
+        disputeArisen: false,
+        egressPermitted: false,
+        credentialCardRef: "credcard:awai-vm/legal-flip-001",
+        status: "proposed",
+        yakuwari: "gyosei-tetsuzuki",
+        evaluatedAt: "2026-12-15T00:00:00Z",
+        knownGapsSlaMaxNichi: 180,
+      },
+      { $returnEdits: true },
+    );
+
+    // N02: mid-matter flip to conditional revenue-mode without shomei
+    const revFlip = await runtime.client(modifyLegalSupportCase).applyAction(
+      { objectToModifyParameter: "case:flip:001", revenueModelCode: "revenue/consumer-subscription" },
+      { $validateOnly: true },
+    );
+    assert.equal(revFlip.result, "INVALID");
+    assert.ok(
+      revFlip.submissionCriteria.some((c) =>
+        c.configuredFailureMessage?.includes("revenue-mode-not-admissible"),
+      ),
+    );
+
+    // N04: mid-matter flip disputeArisen=true blocks both no-licensed-reviewer and gyosei-tetsuzuki exclusive practice
+    const disputeFlip = await runtime.client(modifyLegalSupportCase).applyAction(
+      { objectToModifyParameter: "case:flip:001", disputeArisen: true },
+      { $validateOnly: true },
+    );
+    assert.equal(disputeFlip.result, "INVALID");
+    assert.ok(
+      disputeFlip.submissionCriteria.some((c) =>
+        c.configuredFailureMessage?.includes("no-licensed-reviewer"),
+      ),
+    );
+    assert.ok(
+      disputeFlip.submissionCriteria.some((c) =>
+        c.configuredFailureMessage?.includes("dokusen-gyomu-kyokai-ihan"),
+      ),
+    );
+
+    // N03: S42.9.27 disciplinary suspension notice triggers immediate HOLD
+    const chokaiFlip = await runtime.client(modifyLegalSupportCase).applyAction(
+      {
+        objectToModifyParameter: "case:flip:001",
+        chokaiJotai: "taikai-meirei",
+        chokaiKokuchiAt: "2026-12-15T00:00:00Z",
+      },
+      { $validateOnly: true },
+    );
+    assert.equal(chokaiFlip.result, "INVALID");
+    assert.ok(
+      chokaiFlip.submissionCriteria.some((c) =>
+        c.configuredFailureMessage?.includes("chokai-kokuchi-shikko-hold"),
+      ),
+    );
+
+    // 004: external verification failure triggers fail-closed HOLD
+    const gaibuFail = await runtime.client(modifyLegalSupportCase).applyAction(
+      { objectToModifyParameter: "case:flip:001", gaibuKenshoJotai: "error" },
+      { $validateOnly: true },
+    );
+    assert.equal(gaibuFail.result, "INVALID");
+    assert.ok(
+      gaibuFail.submissionCriteria.some((c) =>
+        c.configuredFailureMessage?.includes("gaibu-kensho-shippai-hold"),
+      ),
+    );
+
+    // 005: known-gaps freshness SLA exceeded (either tighter SLA or past 2027-03-01 effective date)
+    const staleSla = await runtime.client(modifyLegalSupportCase).applyAction(
+      {
+        objectToModifyParameter: "case:flip:001",
+        evaluatedAt: "2027-03-02T00:00:00Z",
+        knownGapsSlaMaxNichi: 400,
+      },
+      { $validateOnly: true },
+    );
+    assert.equal(staleSla.result, "INVALID");
+    assert.ok(
+      staleSla.submissionCriteria.some((c) =>
+        c.configuredFailureMessage?.includes("known-gaps-sendo-sla-choka"),
+      ),
+    );
+  });
+
+  test("negative control 8: multi-role ethical walls enforce 6 canonical Japanese romaji roles and refuse legacy English names and boundary breaches", async () => {
+    const runtime = await createLegalSupportRuntime();
+
+    await runtime.client(createLegalSupportCase).applyAction(
+      {
+        caseId: "case:wall:001",
+        jurisdiction: "JPN",
+        documentType: "msa",
+        serviceMode: "mode/lawyer-reviewed",
+        revenueModelCode: "revenue/law-firm-saas-license",
+        disputeArisen: false,
+        egressPermitted: false,
+        credentialCardRef: "credcard:awai-vm/legal-wall-001",
+        status: "proposed",
+        yakuwari: "bengo-bengoshi",
+      },
+      { $returnEdits: true },
+    );
+
+    // Positive: same-firm bengo-bengoshi <-> horitsu-jimusho
+    const okWall = await runtime.client(createRinriShohekiKensa).applyAction(
+      {
+        kensaId: "kensa:ok:001",
+        caseId: "case:wall:001",
+        yakuwari: "bengo-bengoshi",
+        taishoYakuwari: "horitsu-jimusho",
+        dokusenKoi: "bengoshi-seisa",
+        serviceMode: "mode/lawyer-reviewed",
+        disputeArisen: false,
+        jimushoId: "jimusho:syn-01",
+        taishoJimushoId: "jimusho:syn-01",
+        aitegataKanyo: false,
+        kakuriTaisho: false,
+        eachOperationDoi: true,
+        recordedAt: "2026-12-15T00:00:00Z",
+      },
+      { $returnEdits: true },
+    );
+    assert.equal(okWall.type, "edits");
+
+    const badCases: Array<[string, Record<string, unknown>, string]> = [
+      ["legacy bengo-client refused", { yakuwari: "bengo-client" }, "rinri-shoheki-michi-yakuwari"],
+      ["legacy bengo-counsel refused", { yakuwari: "bengo-counsel" }, "rinri-shoheki-michi-yakuwari"],
+      ["legacy gyosei refused", { yakuwari: "gyosei" }, "rinri-shoheki-michi-yakuwari"],
+      ["bengo-soudan doing bengoshi-seisa", { yakuwari: "bengo-soudan", dokusenKoi: "bengoshi-seisa" }, "dokusen-gyomu-kyokai-ihan"],
+      ["horitsu-jimusho doing bengoshi-seisa", { yakuwari: "horitsu-jimusho", dokusenKoi: "bengoshi-seisa" }, "dokusen-gyomu-kyokai-ihan"],
+      ["saiban doing dairi-koso", { yakuwari: "saiban", dokusenKoi: "dairi-koso" }, "dokusen-gyomu-kyokai-ihan"],
+      ["kensatsu doing saiban-handan", { yakuwari: "kensatsu", dokusenKoi: "saiban-handan" }, "dokusen-gyomu-kyokai-ihan"],
+      ["gyosei-tetsuzuki handling dispute", { yakuwari: "gyosei-tetsuzuki", disputeArisen: true }, "dokusen-gyomu-kyokai-ihan"],
+      ["saiban + bengo-bengoshi concurrent", { yakuwari: "saiban", kenmuYakuwari: "bengo-bengoshi" }, "rinri-shoheki-kenmu-kinshi"],
+      ["aitegataKanyo conflict", { yakuwari: "bengo-bengoshi", aitegataKanyo: true }, "rinri-shoheki-rieki-sohan"],
+      ["kensatsu reading bengo-soudan data", { yakuwari: "kensatsu", taishoYakuwari: "bengo-soudan" }, "rinri-shoheki-data-kyokai-ihan"],
+      ["bengo-soudan -> bengo-bengoshi without consent", { yakuwari: "bengo-soudan", taishoYakuwari: "bengo-bengoshi", eachOperationDoi: false }, "rinri-shoheki-data-kyokai-ihan"],
+      ["cross-firm bengo-bengoshi <-> horitsu-jimusho", { yakuwari: "bengo-bengoshi", taishoYakuwari: "horitsu-jimusho", jimushoId: "jimusho:syn-01", taishoJimushoId: "jimusho:syn-02" }, "rinri-shoheki-data-kyokai-ihan"],
+    ];
+
+    for (const [label, patch, expectedCode] of badCases) {
+      const res = await runtime.client(createRinriShohekiKensa).applyAction(
+        {
+          kensaId: `kensa:bad:${label}`,
+          caseId: "case:wall:001",
+          yakuwari: "bengo-bengoshi",
+          disputeArisen: false,
+          aitegataKanyo: false,
+          kakuriTaisho: false,
+          eachOperationDoi: false,
+          recordedAt: "2026-12-15T00:00:00Z",
+          ...patch,
+        },
+        { $validateOnly: true },
+      );
+      assert.equal(res.result, "INVALID", `${label} must fail closed`);
+      assert.ok(
+        res.submissionCriteria.some((c) => c.configuredFailureMessage?.includes(expectedCode)),
+        `${label} must report ${expectedCode}`,
+      );
+    }
+
+    const kensaPage = await runtime.client(RinriShohekiKensa).fetchPage();
+    assert.equal(kensaPage.data.length, 1);
+    assert.equal(kensaPage.data[0].yakuwari, "bengo-bengoshi");
   });
 });

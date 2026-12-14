@@ -97,14 +97,17 @@ export const revenueGatePolicy = defineObject({
 });
 
 // 5. LegalSupportCase — governed legal document / procedure support case.
-// Enforces Green-Cross Security (egressPermitted: false default) and Credential Cards
-// (credentialCardRef only; never raw secret material).
+// Enforces Green-Cross Security (egressPermitted: false default), Credential Cards
+// (credentialCardRef only; never raw secret material), matter-bound/expiry-bound
+// AnkenShomei (B10-6910-N01), S42.9.27 disciplinary hold (N03), external verification
+// fail-closed (004), known-gaps freshness SLA (005), and 6-role Japanese romaji
+// ethical-wall boundaries (yakuwari).
 export const legalSupportCase = defineObject({
   apiName: "LegalSupportCase",
   displayName: "Legal Support Case",
   pluralDisplayName: "Legal Support Cases",
   description:
-    "Governed legal-document and procedure support case bound to a catalogued jurisdiction, permitted revenue policy, Green-Cross egress gate, and credentialCardRef.",
+    "Governed legal-document and procedure support case bound to a catalogued jurisdiction, permitted revenue policy, Green-Cross egress gate, credentialCardRef, matter-bound shomei, and canonical romaji yakuwari.",
   primaryKeyPropertyApiName: "caseId",
   titlePropertyApiName: "caseId",
   properties: {
@@ -118,6 +121,13 @@ export const legalSupportCase = defineObject({
     egressPermitted: bool(),
     credentialCardRef: str(),
     status: str(),
+    yakuwari: str(),
+    shomeiId: str(),
+    evaluatedAt: str(),
+    chokaiJotai: str(),
+    chokaiKokuchiAt: str(),
+    gaibuKenshoJotai: str(),
+    knownGapsSlaMaxNichi: int(),
   },
 });
 
@@ -140,14 +150,16 @@ export const documentAssemblyDraft = defineObject({
   },
 });
 
-// 7. LicensedLawyerHandoff — ADR O1/D9 user-selected licensed lawyer handoff record.
-// Strictly referralFeeTaken: false and requires explicit user consent + same-jurisdiction licence.
+// 7. LicensedLawyerHandoff — ADR O1/D9 (B10-6910-001) user-selected licensed lawyer handoff record.
+// Strictly enforces honninSentakuShoko, kohoSuisenNashi=true, mukakoSoshin=true,
+// referralFeeTaken=false, userConsentRecorded=true, JPN O9 o9JimushoNaiGentei=true,
+// S42.9.27 chokaiJotai/chokaiKokuchiAt immediate hold, and 004 gaibuKenshoJotai fail-closed.
 export const licensedLawyerHandoff = defineObject({
   apiName: "LicensedLawyerHandoff",
   displayName: "Licensed Lawyer Handoff",
   pluralDisplayName: "Licensed Lawyer Handoffs",
   description:
-    "User-initiated handoff to a user-selected licensed lawyer with explicit per-operation consent and zero referral fee.",
+    "User-initiated handoff to a user-selected licensed lawyer with B10-6910-001 D9 fail-closed guards, explicit per-operation consent, zero referral fee, and S42.9.27 revocation check.",
   primaryKeyPropertyApiName: "handoffId",
   titlePropertyApiName: "handoffId",
   properties: {
@@ -159,6 +171,14 @@ export const licensedLawyerHandoff = defineObject({
     userConsentRecorded: bool(),
     amendmentStatus: str(),
     referralFeeTaken: bool(),
+    honninSentakuShoko: str(),
+    kohoSuisenNashi: bool(),
+    mukakoSoshin: bool(),
+    o9JimushoNaiGentei: bool(),
+    chokaiJotai: str(),
+    chokaiKokuchiAt: str(),
+    gaibuKenshoJotai: str(),
+    evaluatedAt: str(),
   },
 });
 
@@ -178,6 +198,57 @@ export const governorDecisionReceipt = defineObject({
     decision: str(),
     egressPermitted: bool(),
     citations: str(),
+    recordedAt: str(),
+  },
+});
+
+// 9. AnkenShomei — B10-6910-N01 matter-bound and expiry-bound conditional attestation.
+// Replaces bare [kind mode] tuples; rejects cross-matter replay and expired attestations fail-closed.
+export const ankenShomei = defineObject({
+  apiName: "AnkenShomei",
+  displayName: "Anken Shomei",
+  pluralDisplayName: "Anken Shomei",
+  description:
+    "Matter-bound and expiry-bound conditional attestation ({caseId, shomeiKind, mode, attestedAt, expiresAt}) preventing cross-matter replay (B10-6910-N01).",
+  primaryKeyPropertyApiName: "shomeiId",
+  titlePropertyApiName: "shomeiId",
+  properties: {
+    shomeiId: str(),
+    caseId: str(),
+    jurisdiction: str(),
+    shomeiKind: str(),
+    mode: str(),
+    attestedAt: str(),
+    expiresAt: str(),
+    status: str(),
+  },
+});
+
+// 10. RinriShohekiKensa — multi-role ethical wall and exclusive-practice boundary check
+// across the 6 canonical Japanese romaji roles (bengo-soudan, bengo-bengoshi,
+// horitsu-jimusho, saiban, kensatsu, gyosei-tetsuzuki).
+export const rinriShohekiKensa = defineObject({
+  apiName: "RinriShohekiKensa",
+  displayName: "Rinri Shoheki Kensa",
+  pluralDisplayName: "Rinri Shoheki Kensa",
+  description:
+    "Multi-role ethical wall and exclusive-practice boundary verification across the 6 canonical Japanese romaji roles.",
+  primaryKeyPropertyApiName: "kensaId",
+  titlePropertyApiName: "yakuwari",
+  properties: {
+    kensaId: str(),
+    caseId: str(),
+    yakuwari: str(),
+    taishoYakuwari: str(),
+    kenmuYakuwari: str(),
+    dokusenKoi: str(),
+    serviceMode: str(),
+    disputeArisen: bool(),
+    jimushoId: str(),
+    taishoJimushoId: str(),
+    aitegataKanyo: bool(),
+    kakuriTaisho: bool(),
+    eachOperationDoi: bool(),
     recordedAt: str(),
   },
 });
@@ -239,8 +310,23 @@ export const linkCaseReceipts = defineLink({
   manyForeignKeyProperty: "caseId",
 });
 
+export const linkCaseShomei = defineLink({
+  apiName: "case-to-shomei",
+  one: { object: legalSupportCase, metadata: { apiName: "ankenShomeiRecords" } },
+  toMany: { object: ankenShomei, metadata: { apiName: "legalSupportCase" } },
+  manyForeignKeyProperty: "caseId",
+});
+
+export const linkCaseRinriShoheki = defineLink({
+  apiName: "case-to-rinri-shoheki",
+  one: { object: legalSupportCase, metadata: { apiName: "rinriShohekiKensaRecords" } },
+  toMany: { object: rinriShohekiKensa, metadata: { apiName: "legalSupportCase" } },
+  manyForeignKeyProperty: "caseId",
+});
+
 // ActionTypes enforcing LegalSupportAdvisor ⊣ LegalSupportGovernor fail-closed governance,
-// Green-Cross Security (ADR-2608130100), and Credential Cards (ADR-0093).
+// Green-Cross Security (ADR-2608130100), Credential Cards (ADR-0093), B10-6910-N01/001,
+// S42.9.27 disciplinary hold, and 6-role Japanese romaji ethical walls.
 export const createLegalSupportCase = defineCreateObjectAction({
   objectType: legalSupportCase,
   apiName: "create-legal-support-case",
@@ -272,6 +358,20 @@ export const recordGovernorDecisionReceipt = defineCreateObjectAction({
   objectType: governorDecisionReceipt,
   apiName: "record-governor-decision-receipt",
   displayName: "Record Governor Decision Receipt",
+  primaryKeyOption: "userInput",
+});
+
+export const createAnkenShomei = defineCreateObjectAction({
+  objectType: ankenShomei,
+  apiName: "create-anken-shomei",
+  displayName: "Create Anken Shomei",
+  primaryKeyOption: "userInput",
+});
+
+export const createRinriShohekiKensa = defineCreateObjectAction({
+  objectType: rinriShohekiKensa,
+  apiName: "create-rinri-shoheki-kensa",
+  displayName: "Create Rinri Shoheki Kensa",
   primaryKeyOption: "userInput",
 });
 

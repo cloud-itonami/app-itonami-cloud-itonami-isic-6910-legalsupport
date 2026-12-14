@@ -3,6 +3,18 @@
             [legalsupport.facts :as facts]
             [legalsupport.admissibility :as adm]))
 
+(def ^:private test-now "2026-12-15T00:00:00Z")
+
+(defn- make-shomei
+  ([matter-id kind mode]
+   (make-shomei matter-id kind mode "2026-12-01T00:00:00Z" "2026-12-31T23:59:59Z"))
+  ([matter-id kind mode attested-at expires-at]
+   {:matter-id matter-id
+    :kind kind
+    :mode mode
+    :attested-at attested-at
+    :expires-at expires-at}))
+
 (deftest uncatalogued-jurisdiction-is-denied
   (testing "研究していない法域は『対象外』ではなく『成立と判定しない』"
     (let [v (adm/verdict-for "ZWE" :service :mode/document-assembly)]
@@ -10,8 +22,9 @@
       (is (re-find #"カバレッジ未達" (:reason v))))
     (is (false? (adm/admissible? "ZWE" :service :mode/document-assembly)))
     (is (false? (adm/admissible-with? "ZWE" :service :mode/document-assembly
-                                      #{[:service :mode/document-assembly]}))
-        "未収載法域は attestation でも解錠できない")))
+                                      #{(make-shomei "M-ZWE" :service :mode/document-assembly)}
+                                      {:matter-id "M-ZWE" :now test-now}))
+        "未収載法域は有効な matter-id 束縛 attestation でも解錠できない")))
 
 (deftest unknown-mode-and-kind-are-denied-without-throwing
   (is (= :uncovered (:verdict (adm/verdict-for "JPN" :service :mode/does-not-exist))))
@@ -26,16 +39,210 @@
     (is (false? (adm/admissible? "JPN" :service :mode/referral-placement)))
     (is (false? (adm/admissible? "JPN" :service :mode/lawyer-directory)))))
 
-(deftest attestation-unlocks-conditional-only
-  (let [att #{[:service :mode/legal-analysis]
-              [:service :mode/referral-placement]
-              [:service :mode/lawyer-directory]}]
-    (is (true? (adm/admissible-with? "JPN" :service :mode/legal-analysis att))
-        ":conditional は attestation で解錠できる")
-    (is (false? (adm/admissible-with? "JPN" :service :mode/referral-placement att))
+(deftest attestation-unlocks-conditional-only-when-matter-and-expiry-match
+  (let [att #{(make-shomei "M-1" :service :mode/legal-analysis)
+              (make-shomei "M-1" :service :mode/referral-placement)
+              (make-shomei "M-1" :service :mode/lawyer-directory)}]
+    (is (true? (adm/admissible-with? "JPN" :service :mode/legal-analysis att
+                                     {:matter-id "M-1" :now test-now}))
+        ":conditional は matter-id 一致かつ期限内の attestation で解錠できる")
+    (is (true? (adm/admissible-with? "JPN" :service :mode/legal-analysis att
+                                     "M-1" "2026-12-31T23:59:59Z"))
+        "now == expires-at の境界は有効")
+    (is (false? (adm/admissible-with? "JPN" :service :mode/referral-placement att
+                                      {:matter-id "M-1" :now test-now}))
         ":prohibited は attestation で解錠できない")
-    (is (false? (adm/admissible-with? "JPN" :service :mode/lawyer-directory att))
+    (is (false? (adm/admissible-with? "JPN" :service :mode/lawyer-directory att
+                                      {:matter-id "M-1" :now test-now}))
         ":unsettled は attestation で解錠できない")))
+
+(deftest b10-6910-n01-rejects-bare-tuples-cross-matter-replay-and-expired-attestations
+  (testing "裸の [kind mode] タプルは fail-closed で拒否される"
+    (let [bare #{[:service :mode/legal-analysis]}
+          r (adm/evaluate {:jurisdiction "JPN"
+                           :service-mode :mode/legal-analysis
+                           :revenue-mode :revenue/law-firm-saas-license
+                           :matter-id "M-A"
+                           :now test-now
+                           :attestations bare})]
+      (is (false? (adm/admissible-with? "JPN" :service :mode/legal-analysis bare)))
+      (is (false? (adm/admissible-with? "JPN" :service :mode/legal-analysis bare
+                                        {:matter-id "M-A" :now test-now})))
+      (is (false? (:admissible? r)))
+      (is (some #(= :shomei-hadaka-tuple-kyohi (:rule %)) (:blockers r)))))
+
+  (testing "B10-6910-N01: 案件 A の attestation を案件 B へリプレイしても拒否される"
+    (let [att-a #{(make-shomei "M-A" :service :mode/legal-analysis)}
+          r (adm/evaluate {:jurisdiction "JPN"
+                           :service-mode :mode/legal-analysis
+                           :revenue-mode :revenue/law-firm-saas-license
+                           :matter-id "M-B"
+                           :now test-now
+                           :attestations att-a})]
+      (is (true? (adm/admissible-with? "JPN" :service :mode/legal-analysis att-a
+                                       {:matter-id "M-A" :now test-now})))
+      (is (false? (adm/admissible-with? "JPN" :service :mode/legal-analysis att-a
+                                        {:matter-id "M-B" :now test-now})))
+      (is (false? (:admissible? r)))
+      (is (some #(= :shomei-anken-oudan-replay (:rule %)) (:blockers r)))))
+
+  (testing "期限切れ attestation（now > expires-at）および時刻欠落・逆転期限を拒否する"
+    (let [expired #{(make-shomei "M-A" :service :mode/legal-analysis
+                                 "2026-11-01T00:00:00Z" "2026-12-01T00:00:00Z")}
+          inverted #{(make-shomei "M-A" :service :mode/legal-analysis
+                                  "2026-12-20T00:00:00Z" "2026-12-10T00:00:00Z")}
+          r-exp (adm/evaluate {:jurisdiction "JPN"
+                               :service-mode :mode/legal-analysis
+                               :revenue-mode :revenue/law-firm-saas-license
+                               :matter-id "M-A"
+                               :now test-now
+                               :attestations expired})
+          r-no-now (adm/evaluate {:jurisdiction "JPN"
+                                  :service-mode :mode/legal-analysis
+                                  :revenue-mode :revenue/law-firm-saas-license
+                                  :matter-id "M-A"
+                                  :attestations #{(make-shomei "M-A" :service :mode/legal-analysis)}})
+          r-inv (adm/evaluate {:jurisdiction "JPN"
+                               :service-mode :mode/legal-analysis
+                               :revenue-mode :revenue/law-firm-saas-license
+                               :matter-id "M-A"
+                               :now test-now
+                               :attestations inverted})]
+      (is (false? (:admissible? r-exp)))
+      (is (some #(= :shomei-kigen-gire (:rule %)) (:blockers r-exp)))
+      (is (false? (:admissible? r-no-now)))
+      (is (some #(= :shomei-kigen-gire (:rule %)) (:blockers r-no-now)))
+      (is (false? (:admissible? r-inv)))
+      (is (some #(= :shomei-keishiki-fubi (:rule %)) (:blockers r-inv))))))
+
+(deftest b10-6910-001-d9-fail-closed-guard
+  (let [valid-d9 {:jurisdiction "JPN"
+                  :honnin-sentaku-shoko {:bengoshi-id "L-JP-SYN-01"
+                                         :sentaku-shudan "honnin-chokusetsu-nyuryoku"}
+                  :koho-suisen-nashi? true
+                  :mukako-soshin? true
+                  :shokai-ryo-zero? true
+                  :shokai-ryo-kingaku 0
+                  :each-operation-doi? true
+                  :o9-jimusho-nai-gentei? true
+                  :revenue-mode :revenue/none}]
+    (testing "すべての D9 条件を満たす場合は通過する"
+      (let [res (adm/d9-shusengai-kensa valid-d9)]
+        (is (true? (:ok? res)))
+        (is (empty? (:blockers res)))))
+
+    (testing "本人選択証拠欠落・候補推薦あり・加工送信・紹介料あり・同意欠落・JPN O9 事務所外一覧をすべて fail-closed 拒否"
+      (doseq [[label patch expected-rule]
+              [["本人選択証拠なし" {:honnin-sentaku-shoko nil} :d9-honnin-sentaku-fubi]
+               ["候補推薦フラグ偽" {:koho-suisen-nashi? false} :d9-koho-suisen-kyohi]
+               ["無加工送信偽" {:mukako-soshin? false} :d9-mukako-soshin-ihan]
+               ["紹介料ゼロ偽" {:shokai-ryo-zero? false} :d9-shokai-ryo-ihan]
+               ["紹介料非ゼロ金額" {:shokai-ryo-kingaku 5000} :d9-shokai-ryo-ihan]
+               ["送客対価収益モード" {:revenue-mode :revenue/per-referral-fee} :d9-shokai-ryo-ihan]
+               ["1件同意なし" {:each-operation-doi? false} :d9-doi-fubi]
+               ["JPN O9 事務所外一覧" {:o9-jimusho-nai-gentei? false} :d9-jpn-o9-jimusho-gai-ihan]]]
+        (let [res (adm/d9-shusengai-kensa (merge valid-d9 patch))]
+          (is (false? (:ok? res)) (str label " が拒否されなかった"))
+          (is (some #(= expected-rule (:rule %)) (:blockers res))
+              (str label " で期待ルール " expected-rule " が出ていない")))))))
+
+(deftest known-gaps-005-freshness-sla-check
+  (testing "既定 180 日 SLA 内で施行期日未到達の JPN（2026-12-15）は通過する"
+    (let [res (adm/sendo-sla-kensa "JPN" "2026-12-15T00:00:00Z")]
+      (is (true? (:ok? res)))
+      (is (= "2026-07-26" (:oldest-retrieved-at res)))
+      (is (= 142 (:age-nichi res)))))
+
+  (testing "005 負例: SLA 超過・known-gaps 施行期日到達（2027-03-01）・基準日不正・未収載法域は fail-closed"
+    (let [stale-sla (adm/sendo-sla-kensa "JPN" "2026-12-15T00:00:00Z" {:max-nichi 90})
+          past-enforced (adm/sendo-sla-kensa "JPN" "2027-03-02T00:00:00Z" {:max-nichi 400})
+          bad-now (adm/sendo-sla-kensa "JPN" "not-a-date")
+          uncovered (adm/sendo-sla-kensa "ZWE" "2026-12-15T00:00:00Z")]
+      (is (false? (:ok? stale-sla)))
+      (is (some #(= :known-gaps-sendo-sla-choka (:rule %)) (:blockers stale-sla)))
+      (is (false? (:ok? past-enforced)))
+      (is (some #(= :known-gaps-sendo-sla-choka (:rule %)) (:blockers past-enforced)))
+      (is (seq (:kigen-choka-gaps past-enforced)))
+      (is (false? (:ok? bad-now)))
+      (is (some #(= :sendo-sla-kijunbi-fubi (:rule %)) (:blockers bad-now)))
+      (is (false? (:ok? uncovered)))
+      (is (some #(= :sendo-sla-mi-shusai (:rule %)) (:blockers uncovered))))))
+
+(deftest multi-role-ethical-wall-six-canonical-romaji-roles
+  (testing "6 面の正規日本語ローマ字役割が定義され、正常な範囲内操作は通過する"
+    (is (= #{:role/bengo-soudan :role/bengo-bengoshi :role/horitsu-jimusho
+             :role/saiban :role/kensatsu :role/gyosei-tetsuzuki}
+           adm/yakuwari-ichiran))
+    (is (true? (:ok? (adm/rinri-shoheki-kensa
+                      {:yakuwari :role/bengo-soudan
+                       :taisho-yakuwari :role/bengo-bengoshi
+                       :each-operation-doi? true
+                       :service-mode :mode/document-assembly}))))
+    (is (true? (:ok? (adm/rinri-shoheki-kensa
+                      {:yakuwari :role/bengo-bengoshi
+                       :taisho-yakuwari :role/horitsu-jimusho
+                       :jimusho-id "J-SYN-01"
+                       :taisho-jimusho-id "J-SYN-01"
+                       :dokusen-koi :koi/bengoshi-seisa
+                       :service-mode :mode/lawyer-reviewed}))))
+    (is (true? (:ok? (adm/rinri-shoheki-kensa
+                      {:yakuwari :role/gyosei-tetsuzuki
+                       :service-mode :mode/document-assembly
+                       :dispute? false})))))
+
+  (testing "負例: 旧英語役割名・独占業務越境・同時兼務・利益相反・越境データアクセスをすべて拒否する"
+    (doseq [[label req expected-rule]
+            [["旧英語名 bengo-client 拒否"
+              {:yakuwari :role/bengo-client} :rinri-shoheki-michi-yakuwari]
+             ["旧英語名 bengo-counsel 拒否"
+              {:yakuwari :role/bengo-counsel} :rinri-shoheki-michi-yakuwari]
+             ["旧識別子 gyosei 拒否"
+              {:yakuwari :role/gyosei} :rinri-shoheki-michi-yakuwari]
+             ["相談者による弁護士精査行為の越境"
+              {:yakuwari :role/bengo-soudan :dokusen-koi :koi/bengoshi-seisa}
+              :dokusen-gyomu-kyokai-ihan]
+             ["法律事務所主体による弁護士精査の越境"
+              {:yakuwari :role/horitsu-jimusho :dokusen-koi :koi/bengoshi-seisa}
+              :dokusen-gyomu-kyokai-ihan]
+             ["裁判役割による訴訟代理の越境"
+              {:yakuwari :role/saiban :dokusen-koi :koi/dairi-koso}
+              :dokusen-gyomu-kyokai-ihan]
+             ["検察役割による裁判判断の越境"
+              {:yakuwari :role/kensatsu :dokusen-koi :koi/saiban-handan}
+              :dokusen-gyomu-kyokai-ihan]
+             ["行政手続役割による紛争案件（dispute? true）の取扱い"
+              {:yakuwari :role/gyosei-tetsuzuki :dispute? true :service-mode :mode/document-assembly}
+              :dokusen-gyomu-kyokai-ihan]
+             ["行政手続役割による個別法的分析"
+              {:yakuwari :role/gyosei-tetsuzuki :dispute? false :service-mode :mode/legal-analysis}
+              :dokusen-gyomu-kyokai-ihan]
+             ["裁判と弁護士の同一案件同時兼務"
+              {:yakuwari :role/saiban :kenmu-yakuwari #{:role/bengo-bengoshi}}
+              :rinri-shoheki-kenmu-kinshi]
+             ["検察と相談者の同一案件同時兼務"
+              {:yakuwari :role/kensatsu :kenmu-yakuwari #{:role/bengo-soudan}}
+              :rinri-shoheki-kenmu-kinshi]
+             ["相手方関与（弁護士法 25 条利益相反）"
+              {:yakuwari :role/bengo-bengoshi :aitegata-kanyo? true}
+              :rinri-shoheki-rieki-sohan]
+             ["検察から相談者秘匿データへの越境アクセス"
+              {:yakuwari :role/kensatsu :taisho-yakuwari :role/bengo-soudan}
+              :rinri-shoheki-data-kyokai-ihan]
+             ["裁判から法律事務所データへの越境アクセス"
+              {:yakuwari :role/saiban :taisho-yakuwari :role/horitsu-jimusho}
+              :rinri-shoheki-data-kyokai-ihan]
+             ["相談者→弁護士の同意なしデータ越境"
+              {:yakuwari :role/bengo-soudan :taisho-yakuwari :role/bengo-bengoshi
+               :each-operation-doi? false}
+              :rinri-shoheki-data-kyokai-ihan]
+             ["別事務所間の弁護士↔法律事務所データ越境"
+              {:yakuwari :role/bengo-bengoshi :taisho-yakuwari :role/horitsu-jimusho
+               :jimusho-id "J-SYN-01" :taisho-jimusho-id "J-SYN-02"}
+              :rinri-shoheki-data-kyokai-ihan]]]
+      (let [res (adm/rinri-shoheki-kensa req)]
+        (is (false? (:ok? res)) (str label " が拒否されなかった"))
+        (is (some #(= expected-rule (:rule %)) (:blockers res))
+            (str label " で期待ルール " expected-rule " が出ていない"))))))
 
 (deftest secondary-only-permissions-are-downgraded
   (testing "二次情報のみに支えられた :admissible は :unsettled に降格される"
@@ -63,16 +270,19 @@
       (is (false? (adm/admissible? "JPN" :service :mode/lawyer-directory))))))
 
 (deftest referral-compensation-is-refused-in-every-jurisdiction
-  (testing "法域が許していても本製品は送客対価を取らない"
+  (testing "法域が許していても、有効な matter-id 束縛 attestation があっても本製品は送客対価を取らない"
     (doseq [jid (facts/jurisdiction-ids)
             rev adm/forbidden-revenue-modes]
-      (let [r (adm/evaluate {:jurisdiction jid
+      (let [mid (str "M-REF-" jid)
+            r (adm/evaluate {:jurisdiction jid
                              :service-mode :mode/document-assembly
                              :revenue-mode rev
+                             :matter-id mid
+                             :now test-now
                              :attestations (set (for [k [:service :revenue]
                                                       m (concat (keys facts/service-modes)
                                                                 (keys facts/revenue-modes))]
-                                                  [k m]))})]
+                                                  (make-shomei mid k m)))})]
         (is (false? (:admissible? r))
             (str jid " で " rev " が通ってしまった"))
         (is (some #(= :referral-compensation-refused-by-design (:rule %)) (:blockers r))
