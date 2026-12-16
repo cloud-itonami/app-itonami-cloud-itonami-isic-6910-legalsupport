@@ -1,0 +1,38 @@
+{
+  "schema": "awai-repo-ci.v1",
+  "image": "awai-ci-node24:20261216",
+  "jobs": [
+    {
+      "id": "test",
+      "steps": [
+        {
+          "id": "step-5",
+          "run": "pnpm run hygiene"
+        },
+        {
+          "id": "step-6",
+          "run": "pnpm run osdk:verify-sdk"
+        },
+        {
+          "id": "step-7",
+          "run": "pnpm run typecheck"
+        },
+        {
+          "id": "step-8",
+          "run": "node osdk/cli.mts validate"
+        },
+        {
+          "id": "step-9",
+          "run": "pnpm run osdk:test"
+        },
+        {
+          "id": "step-10",
+          "run": "pnpm --dir app test"
+        }
+      ],
+      "install": [
+        "pnpm install --frozen-lockfile"
+      ]
+    }
+  ]
+}
