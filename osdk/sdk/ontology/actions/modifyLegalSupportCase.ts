@@ -7,97 +7,150 @@ import type {
   ApplyBatchActionOptions,
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
-import type { LegalSupportCase } from '../objects/LegalSupportCase.js';
 
 export namespace modifyLegalSupportCase {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    credentialCardRef: {
-      displayName: 'CredentialCardRef';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    disputeArisen: {
-      displayName: 'DisputeArisen';
+    caseStatus: {
+      displayName: 'CaseStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    caseTitle: {
+      displayName: 'CaseTitle';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    closedAt: {
+      displayName: 'ClosedAt';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'timestamp';
+    };
+    createdAt: {
+      displayName: 'CreatedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     documentType: {
       displayName: 'DocumentType';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    jurisdiction: {
-      displayName: 'Jurisdiction';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    objectToModifyParameter: {
-      displayName: 'Modify object';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
-      type: ActionMetadata.DataType.Object<LegalSupportCase>;
+      type: 'string';
     };
-    revenueModelCode: {
-      displayName: 'RevenueModelCode';
+    executionMode: {
+      displayName: 'ExecutionMode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    governanceStatus: {
+      displayName: 'GovernanceStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    revenuePolicyId: {
-      displayName: 'RevenuePolicyId';
+    openedAt: {
+      displayName: 'OpenedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    serviceMode: {
-      displayName: 'ServiceMode';
+    updatedAt: {
+      displayName: 'UpdatedAt';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'timestamp';
     };
-    status: {
-      displayName: 'Status';
+    urgencyLevel: {
+      displayName: 'UrgencyLevel';
       multiplicity: false;
       nullable: true;
+      type: 'integer';
+    };
+    validationDigest: {
+      displayName: 'ValidationDigest';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
   };
 
+  /**
+   * Update case status, urgency, or governor override flag on an existing case.
+   */
   export interface Params {
-    readonly credentialCardRef?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly disputeArisen?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly caseStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly documentType?: ActionParam.PrimitiveType<'string'> | null;
+    readonly caseTitle: ActionParam.PrimitiveType<'string'>;
 
-    readonly egressPermitted?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly closedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly jurisdiction?: ActionParam.PrimitiveType<'string'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly objectToModifyParameter: ActionParam.ObjectType<LegalSupportCase>;
+    readonly documentType: ActionParam.PrimitiveType<'string'>;
 
-    readonly revenueModelCode?: ActionParam.PrimitiveType<'string'> | null;
+    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly revenuePolicyId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly serviceMode?: ActionParam.PrimitiveType<'string'> | null;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly openedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly urgencyLevel?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
+    /**
+     * Update case status, urgency, or governor override flag on an existing case.
+     */
     applyAction<OP extends ApplyActionOptions>(
       args: modifyLegalSupportCase.Params,
       options?: OP,
@@ -111,32 +164,38 @@ export namespace modifyLegalSupportCase {
 }
 
 /**
- *
+ * Update case status, urgency, or governor override flag on an existing case.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [credentialCardRef]
- * @param {ActionParam.PrimitiveType<"boolean">} [disputeArisen]
- * @param {ActionParam.PrimitiveType<"string">} [documentType]
- * @param {ActionParam.PrimitiveType<"boolean">} [egressPermitted]
- * @param {ActionParam.PrimitiveType<"string">} [jurisdiction]
- * @param {ActionParam.ObjectType<LegalSupportCase>} objectToModifyParameter
- * @param {ActionParam.PrimitiveType<"string">} [revenueModelCode]
- * @param {ActionParam.PrimitiveType<"string">} [revenuePolicyId]
- * @param {ActionParam.PrimitiveType<"string">} [serviceMode]
- * @param {ActionParam.PrimitiveType<"string">} [status]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} caseStatus
+ * @param {ActionParam.PrimitiveType<"string">} caseTitle
+ * @param {ActionParam.PrimitiveType<"timestamp">} [closedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} documentType
+ * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [openedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} [urgencyLevel]
+ * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface modifyLegalSupportCase extends ActionDefinition<modifyLegalSupportCase.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'modifyLegalSupportCase';
-    description: '';
+    description: 'Update case status, urgency, or governor override flag on an existing case.';
     displayName: 'Modify Legal Support Case';
     modifiedEntities: {
       LegalSupportCase: {
-        created: false;
-        modified: true;
+        created: true;
+        modified: false;
       };
     };
     parameters: modifyLegalSupportCase.ParamsDefinition;

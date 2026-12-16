@@ -1,0 +1,60 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-cloud-itonami-isic-6910-legalsupport
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.isic6910legalsupport.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-6910-legalsupport")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 8)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "CODE_OF_CONDUCT.md")
+    (:md/role :doc)
+    (:md/bytes 708)
+    (:md/sha256 "645fc063bd4a8128e1781d22f12bad4110cb5fda89e2b859262c546577a2fd05"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "CONTRIBUTING.md")
+    (:md/role :doc)
+    (:md/bytes 1141)
+    (:md/sha256 "44e9142b1493e5af0f9e579298a73e5a5415321c4f428587ea0b44fea64434e5"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "GOVERNANCE.md")
+    (:md/role :doc)
+    (:md/bytes 971)
+    (:md/sha256 "162901eafee32ab0c1f52f70d783916bef927a823ce900dc1aba881ef54fcd1c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 12355)
+    (:md/sha256 "1dd1afcfcda56dee2683042548343ca462f5fa2fdb7a9541c8635f50e9eb3ce2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "SECURITY.md")
+    (:md/role :doc)
+    (:md/bytes 1371)
+    (:md/sha256 "086bed85675fc553207d35af800723eb44bc60a09cf3e6cf210885142f28148e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "app/README.md")
+    (:md/role :readme)
+    (:md/bytes 3308)
+    (:md/sha256 "a168d77c8d9299e51bfab76e92f1d51f689094b6a569ff3a36cc877f13cce4e4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "docs/adr/0001-awai-legal-matching-scope.md")
+    (:md/role :adr)
+    (:md/bytes 14150)
+    (:md/sha256 "36fe6f3acae6c404994dd67521e8b9354dc59fb8af470d7653adddfee057ba77"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "docs/business-model.md")
+    (:md/role :doc)
+    (:md/bytes 4757)
+    (:md/sha256 "07f9a60ac1a35a80db7ce3cf154f36155b84a85a3420884e1772ee8aae5ee8e7"))
+
+)

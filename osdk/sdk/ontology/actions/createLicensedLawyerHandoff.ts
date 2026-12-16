@@ -11,76 +11,138 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace createLicensedLawyerHandoff {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    amendmentStatus: {
-      displayName: 'AmendmentStatus';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    caseId: {
-      displayName: 'CaseId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    handoffId: {
-      displayName: 'HandoffId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    lawyerJurisdiction: {
-      displayName: 'LawyerJurisdiction';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    licenseVerified: {
-      displayName: 'LicenseVerified';
+    acknowledged: {
+      displayName: 'Acknowledged';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    referralFeeTaken: {
-      displayName: 'ReferralFeeTaken';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    createdAt: {
+      displayName: 'CreatedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    egressPermitted: {
+      displayName: 'EgressPermitted';
+      multiplicity: false;
+      nullable: false;
       type: 'boolean';
     };
-    userConsentRecorded: {
-      displayName: 'UserConsentRecorded';
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    executionMode: {
+      displayName: 'ExecutionMode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    governanceStatus: {
+      displayName: 'GovernanceStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    handoffReason: {
+      displayName: 'HandoffReason';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    handoffTimestamp: {
+      displayName: 'HandoffTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    lawyerLicenseId: {
+      displayName: 'LawyerLicenseId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    referralFeeCharged: {
+      displayName: 'ReferralFeeCharged';
+      multiplicity: false;
+      nullable: false;
       type: 'boolean';
     };
-    userSelectedLawyerId: {
-      displayName: 'UserSelectedLawyerId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    updatedAt: {
+      displayName: 'UpdatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    validationDigest: {
+      displayName: 'ValidationDigest';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
   };
 
+  /**
+   * Initiate a referral to a licensed lawyer for a case requiring professional practice.
+   */
   export interface Params {
-    readonly amendmentStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly acknowledged?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly caseId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly handoffId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly lawyerJurisdiction?: ActionParam.PrimitiveType<'string'> | null;
+    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly licenseVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly referralFeeTaken?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly userConsentRecorded?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly userSelectedLawyerId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly handoffReason?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly handoffTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly lawyerLicenseId: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly referralFeeCharged: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
+    /**
+     * Initiate a referral to a licensed lawyer for a case requiring professional practice.
+     */
     applyAction<OP extends ApplyActionOptions>(
       args: createLicensedLawyerHandoff.Params,
       options?: OP,
@@ -94,26 +156,33 @@ export namespace createLicensedLawyerHandoff {
 }
 
 /**
- *
+ * Initiate a referral to a licensed lawyer for a case requiring professional practice.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [amendmentStatus]
- * @param {ActionParam.PrimitiveType<"string">} [caseId]
- * @param {ActionParam.PrimitiveType<"string">} [handoffId]
- * @param {ActionParam.PrimitiveType<"string">} [lawyerJurisdiction]
- * @param {ActionParam.PrimitiveType<"boolean">} [licenseVerified]
- * @param {ActionParam.PrimitiveType<"boolean">} [referralFeeTaken]
- * @param {ActionParam.PrimitiveType<"boolean">} [userConsentRecorded]
- * @param {ActionParam.PrimitiveType<"string">} [userSelectedLawyerId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [acknowledged]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [handoffReason]
+ * @param {ActionParam.PrimitiveType<"timestamp">} handoffTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} lawyerLicenseId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} referralFeeCharged
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface createLicensedLawyerHandoff extends ActionDefinition<createLicensedLawyerHandoff.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'createLicensedLawyerHandoff';
-    description: '';
-    displayName: 'Create Licensed Lawyer Handoff';
+    description: 'Initiate a referral to a licensed lawyer for a case requiring professional practice.';
+    displayName: 'Create Lawyer Handoff';
     modifiedEntities: {
       LicensedLawyerHandoff: {
         created: true;

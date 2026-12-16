@@ -17,37 +17,57 @@ import type {
 
 export namespace GovernorDecisionReceipt {
   export type PropertyKeys =
-    'actorKind' | 'caseId' | 'citations' | 'decision' | 'egressPermitted' | 'receiptId' | 'recordedAt';
+    | 'auditHash'
+    | 'canonicalTargetId'
+    | 'createdAt'
+    | 'decisionOutcome'
+    | 'decisionTimestamp'
+    | 'egressPermitted'
+    | 'entityId'
+    | 'executionMode'
+    | 'governanceStatus'
+    | 'governorActorId'
+    | 'ontologyVerificationState'
+    | 'rationale'
+    | 'repositoryAnchorId'
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
-    readonly legalSupportCase: $SingleLinkAccessor<LegalSupportCase>;
+    readonly reviewedCases: LegalSupportCase.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActorKind'
+     *   display name: 'AuditHash'
      */
-    readonly actorKind: $PropType['string'] | undefined;
+    readonly auditHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CaseId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly caseId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Citations'
+     *   display name: 'CreatedAt'
      */
-    readonly citations: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Decision'
+     *   display name: 'DecisionOutcome'
      */
-    readonly decision: $PropType['string'] | undefined;
+    readonly decisionOutcome: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DecisionTimestamp'
+     */
+    readonly decisionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -57,15 +77,57 @@ export namespace GovernorDecisionReceipt {
     /**
      *   property status: active
      *
-     *   display name: 'ReceiptId'
+     *   display name: 'EntityId'
      */
-    readonly receiptId: $PropType['string'];
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'RecordedAt'
+     *   display name: 'ExecutionMode'
      */
-    readonly recordedAt: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GovernanceStatus'
+     */
+    readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GovernorActorId'
+     */
+    readonly governorActorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Rationale'
+     */
+    readonly rationale: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UpdatedAt'
+     */
+    readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -87,16 +149,16 @@ export interface GovernorDecisionReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'GovernorDecisionReceipt';
-  primaryKeyApiName: 'receiptId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: GovernorDecisionReceipt.ObjectSet;
     props: GovernorDecisionReceipt.Props;
     linksType: GovernorDecisionReceipt.Links;
     strictProps: GovernorDecisionReceipt.StrictProps;
-    requiredProps: 'receiptId';
+    requiredProps: 'entityId';
     apiName: 'GovernorDecisionReceipt';
-    description: 'Audit receipt recording LegalSupportAdvisor or LegalSupportGovernor gating decisions and citations.';
+    description: 'Immutable audit-ledger entry recording a LegalSupportGovernor decision on a case or rule.';
     displayName: 'Governor Decision Receipt';
     icon: {
       type: 'blueprint';
@@ -104,39 +166,49 @@ export interface GovernorDecisionReceipt extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      legalSupportCase: $ObjectMetadata.Link<LegalSupportCase, false>;
+      reviewedCases: $ObjectMetadata.Link<LegalSupportCase, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'receiptId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActorKind'
+       *   display name: 'AuditHash'
        */
-      actorKind: $PropertyDef<'string', 'nullable', 'single'>;
+      auditHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CaseId'
+       *   display name: 'CanonicalTargetId'
        */
-      caseId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Citations'
+       *   display name: 'CreatedAt'
        */
-      citations: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Decision'
+       *   display name: 'DecisionOutcome'
        */
-      decision: $PropertyDef<'string', 'nullable', 'single'>;
+      decisionOutcome: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DecisionTimestamp'
+       */
+      decisionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -146,19 +218,61 @@ export interface GovernorDecisionReceipt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReceiptId'
+       *   display name: 'EntityId'
        */
-      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordedAt'
+       *   display name: 'ExecutionMode'
        */
-      recordedAt: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GovernanceStatus'
+       */
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GovernorActorId'
+       */
+      governorActorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Rationale'
+       */
+      rationale: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UpdatedAt'
+       */
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.GovernorDecisionReceipt';
     status: 'ACTIVE';
-    titleProperty: 'decision';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -168,7 +282,7 @@ export const GovernorDecisionReceipt = {
   type: 'object',
   apiName: 'GovernorDecisionReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'receiptId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.GovernorDecisionReceipt',

@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { LegalJurisdiction } from './LegalJurisdiction.js';
-import type { JurisdictionVerdict } from './JurisdictionVerdict.js';
+import type { DocumentAssemblyDraft } from './DocumentAssemblyDraft.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,83 +18,125 @@ import type {
 
 export namespace JurisdictionRule {
   export type PropertyKeys =
-    | 'establishedDate'
-    | 'instrument'
-    | 'jurisdiction'
-    | 'retrievedAt'
-    | 'ruleId'
-    | 'ruleTitle'
-    | 'summary'
-    | 'topic'
-    | 'verification'
-    | 'verified';
+    | 'admissibilityThreshold'
+    | 'canonicalTargetId'
+    | 'createdAt'
+    | 'effectiveDate'
+    | 'egressPermitted'
+    | 'enforcementLevel'
+    | 'entityId'
+    | 'executionMode'
+    | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'ruleCode'
+    | 'ruleType'
+    | 'statutoryCitation'
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
-    readonly legalJurisdiction: $SingleLinkAccessor<LegalJurisdiction>;
-    readonly supportingVerdicts: JurisdictionVerdict.ObjectSet;
+    readonly constrainingRules: DocumentAssemblyDraft.ObjectSet;
+    readonly governedJurisdictions: $SingleLinkAccessor<LegalJurisdiction>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'EstablishedDate'
+     *   display name: 'AdmissibilityThreshold'
      */
-    readonly establishedDate: $PropType['string'] | undefined;
+    readonly admissibilityThreshold: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Instrument'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly instrument: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Jurisdiction'
+     *   display name: 'CreatedAt'
      */
-    readonly jurisdiction: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetrievedAt'
+     *   display name: 'EffectiveDate'
      */
-    readonly retrievedAt: $PropType['string'] | undefined;
+    readonly effectiveDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleId'
+     *   display name: 'EgressPermitted'
      */
-    readonly ruleId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleTitle'
+     *   display name: 'EnforcementLevel'
      */
-    readonly ruleTitle: $PropType['string'] | undefined;
+    readonly enforcementLevel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Summary'
+     *   display name: 'EntityId'
      */
-    readonly summary: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'Topic'
+     *   display name: 'ExecutionMode'
      */
-    readonly topic: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Verification'
+     *   display name: 'GovernanceStatus'
      */
-    readonly verification: $PropType['string'] | undefined;
+    readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Verified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly verified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RuleCode'
+     */
+    readonly ruleCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RuleType'
+     */
+    readonly ruleType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatutoryCitation'
+     */
+    readonly statutoryCitation: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UpdatedAt'
+     */
+    readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -116,16 +158,16 @@ export interface JurisdictionRule extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'JurisdictionRule';
-  primaryKeyApiName: 'ruleId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: JurisdictionRule.ObjectSet;
     props: JurisdictionRule.Props;
     linksType: JurisdictionRule.Links;
     strictProps: JurisdictionRule.StrictProps;
-    requiredProps: 'ruleId';
+    requiredProps: 'entityId';
     apiName: 'JurisdictionRule';
-    description: 'Statutory or bar-association rule governing legal-support admissibility.';
+    description: 'Primary or secondary statutory or bar rule from schema/jurisdiction-rule.edn governing admissibility of document assembly in a given jurisdiction.';
     displayName: 'Jurisdiction Rule';
     icon: {
       type: 'blueprint';
@@ -133,80 +175,120 @@ export interface JurisdictionRule extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      legalJurisdiction: $ObjectMetadata.Link<LegalJurisdiction, false>;
-      supportingVerdicts: $ObjectMetadata.Link<JurisdictionVerdict, true>;
+      constrainingRules: $ObjectMetadata.Link<DocumentAssemblyDraft, true>;
+      governedJurisdictions: $ObjectMetadata.Link<LegalJurisdiction, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'ruleId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'EstablishedDate'
+       *   display name: 'AdmissibilityThreshold'
        */
-      establishedDate: $PropertyDef<'string', 'nullable', 'single'>;
+      admissibilityThreshold: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Instrument'
+       *   display name: 'CanonicalTargetId'
        */
-      instrument: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Jurisdiction'
+       *   display name: 'CreatedAt'
        */
-      jurisdiction: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetrievedAt'
+       *   display name: 'EffectiveDate'
        */
-      retrievedAt: $PropertyDef<'string', 'nullable', 'single'>;
+      effectiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleId'
+       *   display name: 'EgressPermitted'
        */
-      ruleId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleTitle'
+       *   display name: 'EnforcementLevel'
        */
-      ruleTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      enforcementLevel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Summary'
+       *   display name: 'EntityId'
        */
-      summary: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Topic'
+       *   display name: 'ExecutionMode'
        */
-      topic: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Verification'
+       *   display name: 'GovernanceStatus'
        */
-      verification: $PropertyDef<'string', 'nullable', 'single'>;
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Verified'
+       *   display name: 'OntologyVerificationState'
        */
-      verified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RuleCode'
+       */
+      ruleCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RuleType'
+       */
+      ruleType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatutoryCitation'
+       */
+      statutoryCitation: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UpdatedAt'
+       */
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.JurisdictionRule';
     status: 'ACTIVE';
-    titleProperty: 'ruleTitle';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -216,7 +298,7 @@ export const JurisdictionRule = {
   type: 'object',
   apiName: 'JurisdictionRule',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'ruleId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.JurisdictionRule',
