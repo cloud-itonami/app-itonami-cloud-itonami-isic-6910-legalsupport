@@ -11,92 +11,146 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace createJurisdictionRule {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    establishedDate: {
-      displayName: 'EstablishedDate';
+    admissibilityThreshold: {
+      displayName: 'AdmissibilityThreshold';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    instrument: {
-      displayName: 'Instrument';
+    createdAt: {
+      displayName: 'CreatedAt';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
+      nullable: false;
+      type: 'timestamp';
     };
-    jurisdiction: {
-      displayName: 'Jurisdiction';
+    effectiveDate: {
+      displayName: 'EffectiveDate';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'timestamp';
     };
-    retrievedAt: {
-      displayName: 'RetrievedAt';
+    egressPermitted: {
+      displayName: 'EgressPermitted';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    ruleId: {
-      displayName: 'RuleId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    ruleTitle: {
-      displayName: 'RuleTitle';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    summary: {
-      displayName: 'Summary';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    topic: {
-      displayName: 'Topic';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    verification: {
-      displayName: 'Verification';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    verified: {
-      displayName: 'Verified';
-      multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
+    };
+    enforcementLevel: {
+      displayName: 'EnforcementLevel';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    executionMode: {
+      displayName: 'ExecutionMode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    governanceStatus: {
+      displayName: 'GovernanceStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ruleCode: {
+      displayName: 'RuleCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ruleType: {
+      displayName: 'RuleType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    statutoryCitation: {
+      displayName: 'StatutoryCitation';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    updatedAt: {
+      displayName: 'UpdatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    validationDigest: {
+      displayName: 'ValidationDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
   };
 
+  /**
+   * Create a new statutory or bar rule for a jurisdiction from schema/jurisdiction-rule.edn.
+   */
   export interface Params {
-    readonly establishedDate?: ActionParam.PrimitiveType<'string'> | null;
+    readonly admissibilityThreshold?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly instrument?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly jurisdiction?: ActionParam.PrimitiveType<'string'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly retrievedAt?: ActionParam.PrimitiveType<'string'> | null;
+    readonly effectiveDate?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly ruleId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly ruleTitle?: ActionParam.PrimitiveType<'string'> | null;
+    readonly enforcementLevel?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly summary?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly topic?: ActionParam.PrimitiveType<'string'> | null;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly verification?: ActionParam.PrimitiveType<'string'> | null;
+    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly verified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ruleCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly ruleType: ActionParam.PrimitiveType<'string'>;
+
+    readonly statutoryCitation: ActionParam.PrimitiveType<'string'>;
+
+    readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
+    /**
+     * Create a new statutory or bar rule for a jurisdiction from schema/jurisdiction-rule.edn.
+     */
     applyAction<OP extends ApplyActionOptions>(
       args: createJurisdictionRule.Params,
       options?: OP,
@@ -110,27 +164,33 @@ export namespace createJurisdictionRule {
 }
 
 /**
- *
+ * Create a new statutory or bar rule for a jurisdiction from schema/jurisdiction-rule.edn.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [establishedDate]
- * @param {ActionParam.PrimitiveType<"string">} [instrument]
- * @param {ActionParam.PrimitiveType<"string">} [jurisdiction]
- * @param {ActionParam.PrimitiveType<"string">} [retrievedAt]
- * @param {ActionParam.PrimitiveType<"string">} [ruleId]
- * @param {ActionParam.PrimitiveType<"string">} [ruleTitle]
- * @param {ActionParam.PrimitiveType<"string">} [summary]
- * @param {ActionParam.PrimitiveType<"string">} [topic]
- * @param {ActionParam.PrimitiveType<"string">} [verification]
- * @param {ActionParam.PrimitiveType<"boolean">} [verified]
+ * @param {ActionParam.PrimitiveType<"double">} [admissibilityThreshold]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [effectiveDate]
+ * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} [enforcementLevel]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} ruleCode
+ * @param {ActionParam.PrimitiveType<"string">} ruleType
+ * @param {ActionParam.PrimitiveType<"string">} statutoryCitation
+ * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface createJurisdictionRule extends ActionDefinition<createJurisdictionRule.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'createJurisdictionRule';
-    description: '';
+    description: 'Create a new statutory or bar rule for a jurisdiction from schema/jurisdiction-rule.edn.';
     displayName: 'Create Jurisdiction Rule';
     modifiedEntities: {
       JurisdictionRule: {

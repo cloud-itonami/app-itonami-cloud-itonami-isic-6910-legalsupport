@@ -1,27 +1,25 @@
 export {
   createDocumentAssemblyDraft,
   createJurisdictionRule,
-  createJurisdictionVerdict,
   createLegalSupportCase,
   createLicensedLawyerHandoff,
-  createRevenueGatePolicy,
   modifyLegalSupportCase,
   recordGovernorDecisionReceipt,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
-export {} from './ontology/interfaces.js';
+export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   DocumentAssemblyDraft,
+  RepositoryAnchor,
   GovernorDecisionReceipt,
   JurisdictionRule,
-  JurisdictionVerdict,
   LegalJurisdiction,
   LegalSupportCase,
   LicensedLawyerHandoff,
-  RevenueGatePolicy,
+  SekaiShushuDomain,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

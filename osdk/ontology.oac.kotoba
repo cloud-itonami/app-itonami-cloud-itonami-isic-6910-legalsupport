@@ -1,0 +1,142 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-6910-legalsupport
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.isic6910legalsupport.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-6910-legalsupport")
+  (:iri-base "https://itonami.cloud/ns/isic-6910-legalsupport#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
+
+  (class :isic-6910-legalsupport/LegalJurisdiction
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :isic-6910-legalsupport/entityId)
+    (:required [:isic-6910-legalsupport/entityId :isic-6910-legalsupport/jurisdictionCode :isic-6910-legalsupport/countryAlpha3 :isic-6910-legalsupport/catalogued :isic-6910-legalsupport/catalogStatus :isic-6910-legalsupport/failClosedDefault :isic-6910-legalsupport/notes])
+    (:invariant "Uncatalogued jurisdictions must always fail-closed (failClosedDefault=true); no draft may be produced for a jurisdiction not in the catalogu")
+    (:meaning "Gatekeeper"))
+
+  (class :isic-6910-legalsupport/JurisdictionRule
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :isic-6910-legalsupport/entityId)
+    (:required [:isic-6910-legalsupport/entityId :isic-6910-legalsupport/ruleCode :isic-6910-legalsupport/ruleType :isic-6910-legalsupport/statutoryCitation :isic-6910-legalsupport/admissibilityThreshold :isic-6910-legalsupport/enforcementLevel :isic-6910-legalsupport/effectiveDate])
+    (:invariant "referralFeeCharged is structurally false on every LicensedLawyerHandoff regardless of local law; no per-referral or success-fee revenue path")
+    (:meaning "Structural Constraint"))
+
+  (class :isic-6910-legalsupport/LegalSupportCase
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :isic-6910-legalsupport/entityId)
+    (:required [:isic-6910-legalsupport/entityId :isic-6910-legalsupport/caseTitle :isic-6910-legalsupport/caseStatus :isic-6910-legalsupport/documentType :isic-6910-legalsupport/urgencyLevel :isic-6910-legalsupport/openedAt :isic-6910-legalsupport/closedAt])
+    (:invariant "Every GovernorDecisionReceipt must carry a non-null auditHash; decisions without cryptographic integrity verification are inadmissible.")
+    (:meaning "Audit Ledger"))
+
+  (class :isic-6910-legalsupport/DocumentAssemblyDraft
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :isic-6910-legalsupport/entityId)
+    (:required [:isic-6910-legalsupport/entityId :isic-6910-legalsupport/draftVersion :isic-6910-legalsupport/assemblyTimestamp :isic-6910-legalsupport/completenessScore :isic-6910-legalsupport/requiresLawyerReview :isic-6910-legalsupport/templateId :isic-6910-legalsupport/reviewStatus])
+    (:invariant "DocumentAssemblyDraft.completenessScore below 0.7 must set requiresLawyerReview=true before the draft can advance.")
+    (:meaning "Quality Gate"))
+
+  (class :isic-6910-legalsupport/LicensedLawyerHandoff
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :isic-6910-legalsupport/entityId)
+    (:required [:isic-6910-legalsupport/entityId :isic-6910-legalsupport/handoffTimestamp :isic-6910-legalsupport/referralFeeCharged :isic-6910-legalsupport/lawyerLicenseId :isic-6910-legalsupport/handoffReason :isic-6910-legalsupport/acknowledged])
+    (:invariant "LegalSupportCase.caseStatus transitions must follow intake→in-progress→(handoff|closed) with no backward transitions; closedAt must be null")
+    (:meaning "State Machine"))
+
+  (class :isic-6910-legalsupport/GovernorDecisionReceipt
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :isic-6910-legalsupport/entityId)
+    (:required [:isic-6910-legalsupport/entityId :isic-6910-legalsupport/decisionTimestamp :isic-6910-legalsupport/decisionOutcome :isic-6910-legalsupport/governorActorId :isic-6910-legalsupport/auditHash :isic-6910-legalsupport/rationale])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Immutable audit-ledger entry recording a LegalSupportGovernor decision on a case or rule."))
+
+  (relation :isic-6910-legalsupport/jurisdictionGovernsRule
+    (:from :isic-6910-legalsupport/LegalJurisdiction)
+    (:to :isic-6910-legalsupport/JurisdictionRule)
+    (:foreign-key :isic-6910-legalsupport/entityId))
+
+  (relation :isic-6910-legalsupport/caseProducesDraft
+    (:from :isic-6910-legalsupport/LegalSupportCase)
+    (:to :isic-6910-legalsupport/DocumentAssemblyDraft)
+    (:foreign-key :isic-6910-legalsupport/entityId))
+
+  (relation :isic-6910-legalsupport/caseTriggersHandoff
+    (:from :isic-6910-legalsupport/LegalSupportCase)
+    (:to :isic-6910-legalsupport/LicensedLawyerHandoff)
+    (:foreign-key :isic-6910-legalsupport/entityId))
+
+  (relation :isic-6910-legalsupport/governorReviewsCase
+    (:from :isic-6910-legalsupport/GovernorDecisionReceipt)
+    (:to :isic-6910-legalsupport/LegalSupportCase)
+    (:foreign-key :isic-6910-legalsupport/entityId))
+
+  (relation :isic-6910-legalsupport/ruleConstrainsDraft
+    (:from :isic-6910-legalsupport/JurisdictionRule)
+    (:to :isic-6910-legalsupport/DocumentAssemblyDraft)
+    (:foreign-key :isic-6910-legalsupport/entityId))
+
+  (cross-relation :isic-6910-legalsupport/isic6910LegalsupportToRepositoryAnchor
+    (:from :isic-6910-legalsupport/LegalJurisdiction)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :isic-6910-legalsupport/repositoryAnchorId))
+
+  (cross-relation :isic-6910-legalsupport/isic6910LegalsupportToCanonicalParent
+    (:from :isic-6910-legalsupport/LegalJurisdiction)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :isic-6910-legalsupport/canonicalTargetId))
+
+  (action :isic-6910-legalsupport/create-jurisdiction-rule
+    (:target :isic-6910-legalsupport/JurisdictionRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new statutory or bar rule for a jurisdiction from schema/jurisdiction-rule.edn."))
+
+  (action :isic-6910-legalsupport/create-legal-support-case
+    (:target :isic-6910-legalsupport/LegalSupportCase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Open a new legal-document or procedure-support case through the advisor intake pipeline."))
+
+  (action :isic-6910-legalsupport/create-document-assembly-draft
+    (:target :isic-6910-legalsupport/DocumentAssemblyDraft)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Generate an AI document assembly draft for a case using the LegalSupportAdvisor."))
+
+  (action :isic-6910-legalsupport/create-licensed-lawyer-handoff
+    (:target :isic-6910-legalsupport/LicensedLawyerHandoff)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate a referral to a licensed lawyer for a case requiring professional practice."))
+
+  (action :isic-6910-legalsupport/record-governor-decision-receipt
+    (:target :isic-6910-legalsupport/GovernorDecisionReceipt)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log an immutable governor decision to the audit ledger for a case or rule."))
+
+  (action :isic-6910-legalsupport/modify-legal-support-case
+    (:target :isic-6910-legalsupport/LegalSupportCase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Update case status, urgency, or governor override flag on an existing case."))
+
+)

@@ -17,68 +17,117 @@ import type {
 
 export namespace LicensedLawyerHandoff {
   export type PropertyKeys =
-    | 'amendmentStatus'
-    | 'caseId'
-    | 'handoffId'
-    | 'lawyerJurisdiction'
-    | 'licenseVerified'
-    | 'referralFeeTaken'
-    | 'userConsentRecorded'
-    | 'userSelectedLawyerId';
+    | 'acknowledged'
+    | 'canonicalTargetId'
+    | 'createdAt'
+    | 'egressPermitted'
+    | 'entityId'
+    | 'executionMode'
+    | 'governanceStatus'
+    | 'handoffReason'
+    | 'handoffTimestamp'
+    | 'lawyerLicenseId'
+    | 'ontologyVerificationState'
+    | 'referralFeeCharged'
+    | 'repositoryAnchorId'
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
-    readonly legalSupportCase: $SingleLinkAccessor<LegalSupportCase>;
+    readonly originatingCase: $SingleLinkAccessor<LegalSupportCase>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AmendmentStatus'
+     *   display name: 'Acknowledged'
      */
-    readonly amendmentStatus: $PropType['string'] | undefined;
+    readonly acknowledged: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CaseId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly caseId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HandoffId'
+     *   display name: 'CreatedAt'
      */
-    readonly handoffId: $PropType['string'];
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LawyerJurisdiction'
+     *   display name: 'EgressPermitted'
      */
-    readonly lawyerJurisdiction: $PropType['string'] | undefined;
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LicenseVerified'
+     *   display name: 'EntityId'
      */
-    readonly licenseVerified: $PropType['boolean'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ReferralFeeTaken'
+     *   display name: 'ExecutionMode'
      */
-    readonly referralFeeTaken: $PropType['boolean'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'UserConsentRecorded'
+     *   display name: 'GovernanceStatus'
      */
-    readonly userConsentRecorded: $PropType['boolean'] | undefined;
+    readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'UserSelectedLawyerId'
+     *   display name: 'HandoffReason'
      */
-    readonly userSelectedLawyerId: $PropType['string'] | undefined;
+    readonly handoffReason: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'HandoffTimestamp'
+     */
+    readonly handoffTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LawyerLicenseId'
+     */
+    readonly lawyerLicenseId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReferralFeeCharged'
+     */
+    readonly referralFeeCharged: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UpdatedAt'
+     */
+    readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -100,16 +149,16 @@ export interface LicensedLawyerHandoff extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'LicensedLawyerHandoff';
-  primaryKeyApiName: 'handoffId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: LicensedLawyerHandoff.ObjectSet;
     props: LicensedLawyerHandoff.Props;
     linksType: LicensedLawyerHandoff.Links;
     strictProps: LicensedLawyerHandoff.StrictProps;
-    requiredProps: 'handoffId';
+    requiredProps: 'entityId';
     apiName: 'LicensedLawyerHandoff';
-    description: 'User-initiated handoff to a user-selected licensed lawyer with explicit per-operation consent and zero referral fee.';
+    description: 'Record of a referral from the platform to a licensed lawyer for cases requiring professional legal practice.';
     displayName: 'Licensed Lawyer Handoff';
     icon: {
       type: 'blueprint';
@@ -117,67 +166,113 @@ export interface LicensedLawyerHandoff extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      legalSupportCase: $ObjectMetadata.Link<LegalSupportCase, false>;
+      originatingCase: $ObjectMetadata.Link<LegalSupportCase, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'handoffId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AmendmentStatus'
+       *   display name: 'Acknowledged'
        */
-      amendmentStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      acknowledged: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CaseId'
+       *   display name: 'CanonicalTargetId'
        */
-      caseId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HandoffId'
+       *   display name: 'CreatedAt'
        */
-      handoffId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LawyerJurisdiction'
+       *   display name: 'EgressPermitted'
        */
-      lawyerJurisdiction: $PropertyDef<'string', 'nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LicenseVerified'
+       *   display name: 'EntityId'
        */
-      licenseVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReferralFeeTaken'
+       *   display name: 'ExecutionMode'
        */
-      referralFeeTaken: $PropertyDef<'boolean', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'UserConsentRecorded'
+       *   display name: 'GovernanceStatus'
        */
-      userConsentRecorded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'UserSelectedLawyerId'
+       *   display name: 'HandoffReason'
        */
-      userSelectedLawyerId: $PropertyDef<'string', 'nullable', 'single'>;
+      handoffReason: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'HandoffTimestamp'
+       */
+      handoffTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LawyerLicenseId'
+       */
+      lawyerLicenseId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReferralFeeCharged'
+       */
+      referralFeeCharged: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UpdatedAt'
+       */
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.LicensedLawyerHandoff';
     status: 'ACTIVE';
-    titleProperty: 'handoffId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -187,7 +282,7 @@ export const LicensedLawyerHandoff = {
   type: 'object',
   apiName: 'LicensedLawyerHandoff',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'handoffId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.LicensedLawyerHandoff',

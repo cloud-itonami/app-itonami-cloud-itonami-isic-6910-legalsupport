@@ -11,68 +11,138 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordGovernorDecisionReceipt {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actorKind: {
-      displayName: 'ActorKind';
+    auditHash: {
+      displayName: 'AuditHash';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    caseId: {
-      displayName: 'CaseId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    citations: {
-      displayName: 'Citations';
+    createdAt: {
+      displayName: 'CreatedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
+      type: 'timestamp';
+    };
+    decisionOutcome: {
+      displayName: 'DecisionOutcome';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
-    decision: {
-      displayName: 'Decision';
+    decisionTimestamp: {
+      displayName: 'DecisionTimestamp';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
+      nullable: false;
+      type: 'timestamp';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    receiptId: {
-      displayName: 'ReceiptId';
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    executionMode: {
+      displayName: 'ExecutionMode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    governanceStatus: {
+      displayName: 'GovernanceStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    governorActorId: {
+      displayName: 'GovernorActorId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    recordedAt: {
-      displayName: 'RecordedAt';
+    rationale: {
+      displayName: 'Rationale';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    updatedAt: {
+      displayName: 'UpdatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    validationDigest: {
+      displayName: 'ValidationDigest';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
   };
 
+  /**
+   * Log an immutable governor decision to the audit ledger for a case or rule.
+   */
   export interface Params {
-    readonly actorKind?: ActionParam.PrimitiveType<'string'> | null;
+    readonly auditHash?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly caseId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly citations?: ActionParam.PrimitiveType<'string'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly decision?: ActionParam.PrimitiveType<'string'> | null;
+    readonly decisionOutcome: ActionParam.PrimitiveType<'string'>;
 
-    readonly egressPermitted?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly decisionTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly receiptId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly recordedAt?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly governorActorId: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rationale?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
+    /**
+     * Log an immutable governor decision to the audit ledger for a case or rule.
+     */
     applyAction<OP extends ApplyActionOptions>(
       args: recordGovernorDecisionReceipt.Params,
       options?: OP,
@@ -86,25 +156,33 @@ export namespace recordGovernorDecisionReceipt {
 }
 
 /**
- *
+ * Log an immutable governor decision to the audit ledger for a case or rule.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [actorKind]
- * @param {ActionParam.PrimitiveType<"string">} [caseId]
- * @param {ActionParam.PrimitiveType<"string">} [citations]
- * @param {ActionParam.PrimitiveType<"string">} [decision]
- * @param {ActionParam.PrimitiveType<"boolean">} [egressPermitted]
- * @param {ActionParam.PrimitiveType<"string">} [receiptId]
- * @param {ActionParam.PrimitiveType<"string">} [recordedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [auditHash]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} decisionOutcome
+ * @param {ActionParam.PrimitiveType<"timestamp">} decisionTimestamp
+ * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} governorActorId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [rationale]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordGovernorDecisionReceipt extends ActionDefinition<recordGovernorDecisionReceipt.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordGovernorDecisionReceipt';
-    description: '';
-    displayName: 'Record Governor Decision Receipt';
+    description: 'Log an immutable governor decision to the audit ledger for a case or rule.';
+    displayName: 'Record Governor Decision';
     modifiedEntities: {
       GovernorDecisionReceipt: {
         created: true;
