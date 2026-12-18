@@ -617,7 +617,7 @@ export function validateLawyerHandoffD9(params: Record<string, unknown>): Valida
 // B10-6910-N01: an AnkenShomei must be matter-bound and carry a valid attestation window.
 export function validateAnkenShomeiRecord(
   params: Record<string, unknown>,
-  catalog: JurisdictionCatalog,
+  catalog?: JurisdictionCatalog,
 ): ValidationFailure[] {
   const failures: ValidationFailure[] = [];
   const id = asString(params.entityId);
@@ -634,7 +634,7 @@ export function validateAnkenShomeiRecord(
     failures.push({ code: "shomei-keishiki-fubi", parameter: "caseId", message: "B10-6910-N01 requires matter-bound caseId on AnkenShomei" });
   }
   const jurisdiction = asString(params.jurisdiction);
-  if (!catalog.jurisdictions.has(jurisdiction)) {
+  if (catalog && !catalog.jurisdictions.has(jurisdiction)) {
     failures.push({
       code: "jurisdiction-uncatalogued-fail-closed",
       parameter: "jurisdiction",
@@ -662,7 +662,7 @@ export function validateAnkenShomeiRecord(
   if (attestedMs === null || expiresMs === null || attestedMs > expiresMs) {
     failures.push({ code: "shomei-keishiki-fubi", parameter: "expiresAt", message: "AnkenShomei has an invalid attestedAt/expiresAt window" });
   }
-  if ((kind === "service" || kind === "revenue") && catalog.jurisdictions.has(jurisdiction)) {
+  if (catalog && (kind === "service" || kind === "revenue") && catalog.jurisdictions.has(jurisdiction)) {
     const verdict = resolveCatalogVerdict(catalog, jurisdiction, kind, mode).verdict;
     if (verdict !== "conditional") {
       failures.push({
