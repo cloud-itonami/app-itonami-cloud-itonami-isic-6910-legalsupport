@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { LegalSupportCase } from './LegalSupportCase.js';
+import type { JurisdictionRule } from './JurisdictionRule.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,49 +18,125 @@ import type {
 
 export namespace DocumentAssemblyDraft {
   export type PropertyKeys =
-    'assembledBy' | 'caseId' | 'draftId' | 'effectMode' | 'readyForLawyerReview' | 'templateCode';
+    | 'assemblyTimestamp'
+    | 'canonicalTargetId'
+    | 'completenessScore'
+    | 'createdAt'
+    | 'draftVersion'
+    | 'egressPermitted'
+    | 'entityId'
+    | 'executionMode'
+    | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requiresLawyerReview'
+    | 'reviewStatus'
+    | 'templateId'
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
-    readonly legalSupportCase: $SingleLinkAccessor<LegalSupportCase>;
+    readonly constrainedDraft: $SingleLinkAccessor<JurisdictionRule>;
+    readonly parentCase: $SingleLinkAccessor<LegalSupportCase>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssembledBy'
+     *   display name: 'AssemblyTimestamp'
      */
-    readonly assembledBy: $PropType['string'] | undefined;
+    readonly assemblyTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CaseId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly caseId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DraftId'
+     *   display name: 'CompletenessScore'
      */
-    readonly draftId: $PropType['string'];
+    readonly completenessScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EffectMode'
+     *   display name: 'CreatedAt'
      */
-    readonly effectMode: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReadyForLawyerReview'
+     *   display name: 'DraftVersion'
      */
-    readonly readyForLawyerReview: $PropType['boolean'] | undefined;
+    readonly draftVersion: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TemplateCode'
+     *   display name: 'EgressPermitted'
      */
-    readonly templateCode: $PropType['string'] | undefined;
+    readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExecutionMode'
+     */
+    readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GovernanceStatus'
+     */
+    readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequiresLawyerReview'
+     */
+    readonly requiresLawyerReview: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReviewStatus'
+     */
+    readonly reviewStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TemplateId'
+     */
+    readonly templateId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UpdatedAt'
+     */
+    readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -81,16 +158,16 @@ export interface DocumentAssemblyDraft extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DocumentAssemblyDraft';
-  primaryKeyApiName: 'draftId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DocumentAssemblyDraft.ObjectSet;
     props: DocumentAssemblyDraft.Props;
     linksType: DocumentAssemblyDraft.Links;
     strictProps: DocumentAssemblyDraft.StrictProps;
-    requiredProps: 'draftId';
+    requiredProps: 'entityId';
     apiName: 'DocumentAssemblyDraft';
-    description: 'Assembled legal document draft proposed for licensed lawyer review; never files, submits, or actuates.';
+    description: 'AI-generated draft of a legal document produced by the LegalSupportAdvisor for a given case.';
     displayName: 'Document Assembly Draft';
     icon: {
       type: 'blueprint';
@@ -98,55 +175,120 @@ export interface DocumentAssemblyDraft extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      legalSupportCase: $ObjectMetadata.Link<LegalSupportCase, false>;
+      constrainedDraft: $ObjectMetadata.Link<JurisdictionRule, false>;
+      parentCase: $ObjectMetadata.Link<LegalSupportCase, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'draftId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AssembledBy'
+       *   display name: 'AssemblyTimestamp'
        */
-      assembledBy: $PropertyDef<'string', 'nullable', 'single'>;
+      assemblyTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CaseId'
+       *   display name: 'CanonicalTargetId'
        */
-      caseId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DraftId'
+       *   display name: 'CompletenessScore'
        */
-      draftId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      completenessScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EffectMode'
+       *   display name: 'CreatedAt'
        */
-      effectMode: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReadyForLawyerReview'
+       *   display name: 'DraftVersion'
        */
-      readyForLawyerReview: $PropertyDef<'boolean', 'nullable', 'single'>;
+      draftVersion: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TemplateCode'
+       *   display name: 'EgressPermitted'
        */
-      templateCode: $PropertyDef<'string', 'nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExecutionMode'
+       */
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GovernanceStatus'
+       */
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequiresLawyerReview'
+       */
+      requiresLawyerReview: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReviewStatus'
+       */
+      reviewStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TemplateId'
+       */
+      templateId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UpdatedAt'
+       */
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.DocumentAssemblyDraft';
     status: 'ACTIVE';
-    titleProperty: 'templateCode';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -156,7 +298,7 @@ export const DocumentAssemblyDraft = {
   type: 'object',
   apiName: 'DocumentAssemblyDraft',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'draftId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DocumentAssemblyDraft',

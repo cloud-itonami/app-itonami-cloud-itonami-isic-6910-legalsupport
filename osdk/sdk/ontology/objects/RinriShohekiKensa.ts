@@ -18,22 +18,31 @@ import type {
 export namespace RinriShohekiKensa {
   export type PropertyKeys =
     | 'aitegataKanyo'
+    | 'canonicalTargetId'
     | 'caseId'
+    | 'createdAt'
     | 'disputeArisen'
     | 'dokusenKoi'
     | 'eachOperationDoi'
+    | 'egressPermitted'
+    | 'entityId'
+    | 'executionMode'
+    | 'governanceStatus'
     | 'jimushoId'
     | 'kakuriTaisho'
     | 'kenmuYakuwari'
-    | 'kensaId'
+    | 'ontologyVerificationState'
     | 'recordedAt'
+    | 'repositoryAnchorId'
     | 'serviceMode'
     | 'taishoJimushoId'
     | 'taishoYakuwari'
+    | 'updatedAt'
+    | 'validationDigest'
     | 'yakuwari';
 
   export interface Links {
-    readonly legalSupportCase: $SingleLinkAccessor<LegalSupportCase>;
+    readonly checkedCase: $SingleLinkAccessor<LegalSupportCase>;
   }
 
   export interface Props {
@@ -46,9 +55,21 @@ export namespace RinriShohekiKensa {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CaseId'
      */
     readonly caseId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -70,6 +91,30 @@ export namespace RinriShohekiKensa {
     /**
      *   property status: active
      *
+     *   display name: 'EgressPermitted'
+     */
+    readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExecutionMode'
+     */
+    readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GovernanceStatus'
+     */
+    readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'JimushoId'
      */
     readonly jimushoId: $PropType['string'] | undefined;
@@ -88,15 +133,21 @@ export namespace RinriShohekiKensa {
     /**
      *   property status: active
      *
-     *   display name: 'KensaId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly kensaId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RecordedAt'
      */
-    readonly recordedAt: $PropType['string'] | undefined;
+    readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -115,6 +166,18 @@ export namespace RinriShohekiKensa {
      *   display name: 'TaishoYakuwari'
      */
     readonly taishoYakuwari: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UpdatedAt'
+     */
+    readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -142,14 +205,14 @@ export interface RinriShohekiKensa extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'RinriShohekiKensa';
-  primaryKeyApiName: 'kensaId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: RinriShohekiKensa.ObjectSet;
     props: RinriShohekiKensa.Props;
     linksType: RinriShohekiKensa.Links;
     strictProps: RinriShohekiKensa.StrictProps;
-    requiredProps: 'kensaId';
+    requiredProps: 'entityId';
     apiName: 'RinriShohekiKensa';
     description: 'Multi-role ethical wall and exclusive-practice boundary verification across the 6 canonical Japanese romaji roles.';
     displayName: 'Rinri Shoheki Kensa';
@@ -159,13 +222,17 @@ export interface RinriShohekiKensa extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      legalSupportCase: $ObjectMetadata.Link<LegalSupportCase, false>;
+      checkedCase: $ObjectMetadata.Link<LegalSupportCase, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'kensaId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -177,9 +244,21 @@ export interface RinriShohekiKensa extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CaseId'
        */
       caseId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,6 +280,30 @@ export interface RinriShohekiKensa extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EgressPermitted'
+       */
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExecutionMode'
+       */
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GovernanceStatus'
+       */
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'JimushoId'
        */
       jimushoId: $PropertyDef<'string', 'nullable', 'single'>;
@@ -219,15 +322,21 @@ export interface RinriShohekiKensa extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'KensaId'
+       *   display name: 'OntologyVerificationState'
        */
-      kensaId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RecordedAt'
        */
-      recordedAt: $PropertyDef<'string', 'nullable', 'single'>;
+      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,13 +358,25 @@ export interface RinriShohekiKensa extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'UpdatedAt'
+       */
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'Yakuwari'
        */
       yakuwari: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.RinriShohekiKensa';
     status: 'ACTIVE';
-    titleProperty: 'yakuwari';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -265,7 +386,7 @@ export const RinriShohekiKensa = {
   type: 'object',
   apiName: 'RinriShohekiKensa',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'kensaId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.RinriShohekiKensa',

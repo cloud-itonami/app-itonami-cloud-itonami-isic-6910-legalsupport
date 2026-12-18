@@ -24,7 +24,7 @@
     "osdk:generate": "node osdk/generate-sdk.mts --write && pnpm run osdk:build-sdk",
     "osdk:verify-sdk": "node osdk/generate-sdk.mts",
     "osdk:cli": "pnpm run osdk:build-sdk && node osdk/cli.mts",
-    "osdk:test": "pnpm run osdk:build-sdk && node --test osdk/runtime.test.mts",
+    "osdk:test": "pnpm run osdk:build-sdk && node --test osdk/osdk.test.mts osdk/guards.test.mts",
     "typecheck": "pnpm run osdk:build-sdk && tsc --noEmit",
     "app:build": "pnpm --dir app run build",
     "app:test": "pnpm --dir app test",

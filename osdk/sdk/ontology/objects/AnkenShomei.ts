@@ -17,10 +17,26 @@ import type {
 
 export namespace AnkenShomei {
   export type PropertyKeys =
-    'attestedAt' | 'caseId' | 'expiresAt' | 'jurisdiction' | 'mode' | 'shomeiId' | 'shomeiKind' | 'status';
+    | 'attestedAt'
+    | 'canonicalTargetId'
+    | 'caseId'
+    | 'createdAt'
+    | 'egressPermitted'
+    | 'entityId'
+    | 'executionMode'
+    | 'expiresAt'
+    | 'governanceStatus'
+    | 'jurisdiction'
+    | 'mode'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'shomeiKind'
+    | 'status'
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
-    readonly legalSupportCase: $SingleLinkAccessor<LegalSupportCase>;
+    readonly boundCase: $SingleLinkAccessor<LegalSupportCase>;
   }
 
   export interface Props {
@@ -29,7 +45,13 @@ export namespace AnkenShomei {
      *
      *   display name: 'AttestedAt'
      */
-    readonly attestedAt: $PropType['string'] | undefined;
+    readonly attestedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -39,9 +61,39 @@ export namespace AnkenShomei {
     /**
      *   property status: active
      *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EgressPermitted'
+     */
+    readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExecutionMode'
+     */
+    readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExpiresAt'
      */
-    readonly expiresAt: $PropType['string'] | undefined;
+    readonly expiresAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GovernanceStatus'
+     */
+    readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,9 +109,15 @@ export namespace AnkenShomei {
     /**
      *   property status: active
      *
-     *   display name: 'ShomeiId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly shomeiId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,6 +130,18 @@ export namespace AnkenShomei {
      *   display name: 'Status'
      */
     readonly status: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UpdatedAt'
+     */
+    readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -93,14 +163,14 @@ export interface AnkenShomei extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AnkenShomei';
-  primaryKeyApiName: 'shomeiId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AnkenShomei.ObjectSet;
     props: AnkenShomei.Props;
     linksType: AnkenShomei.Links;
     strictProps: AnkenShomei.StrictProps;
-    requiredProps: 'shomeiId';
+    requiredProps: 'entityId';
     apiName: 'AnkenShomei';
     description: 'Matter-bound and expiry-bound conditional attestation ({caseId, shomeiKind, mode, attestedAt, expiresAt}) preventing cross-matter replay (B10-6910-N01).';
     displayName: 'Anken Shomei';
@@ -110,13 +180,17 @@ export interface AnkenShomei extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      legalSupportCase: $ObjectMetadata.Link<LegalSupportCase, false>;
+      boundCase: $ObjectMetadata.Link<LegalSupportCase, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'shomeiId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -124,7 +198,13 @@ export interface AnkenShomei extends $ObjectTypeDefinition {
        *
        *   display name: 'AttestedAt'
        */
-      attestedAt: $PropertyDef<'string', 'nullable', 'single'>;
+      attestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -134,9 +214,39 @@ export interface AnkenShomei extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EgressPermitted'
+       */
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExecutionMode'
+       */
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExpiresAt'
        */
-      expiresAt: $PropertyDef<'string', 'nullable', 'single'>;
+      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GovernanceStatus'
+       */
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -152,9 +262,15 @@ export interface AnkenShomei extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ShomeiId'
+       *   display name: 'OntologyVerificationState'
        */
-      shomeiId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,10 +283,22 @@ export interface AnkenShomei extends $ObjectTypeDefinition {
        *   display name: 'Status'
        */
       status: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UpdatedAt'
+       */
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.AnkenShomei';
     status: 'ACTIVE';
-    titleProperty: 'shomeiId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -180,7 +308,7 @@ export const AnkenShomei = {
   type: 'object',
   apiName: 'AnkenShomei',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'shomeiId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AnkenShomei',

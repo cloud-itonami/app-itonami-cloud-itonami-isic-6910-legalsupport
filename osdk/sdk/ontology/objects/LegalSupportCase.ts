@@ -1,13 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { LegalJurisdiction } from './LegalJurisdiction.js';
-import type { RevenueGatePolicy } from './RevenueGatePolicy.js';
+import type { AnkenShomei } from './AnkenShomei.js';
+import type { RinriShohekiKensa } from './RinriShohekiKensa.js';
 import type { DocumentAssemblyDraft } from './DocumentAssemblyDraft.js';
 import type { LicensedLawyerHandoff } from './LicensedLawyerHandoff.js';
 import type { GovernorDecisionReceipt } from './GovernorDecisionReceipt.js';
-import type { AnkenShomei } from './AnkenShomei.js';
-import type { RinriShohekiKensa } from './RinriShohekiKensa.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -23,31 +21,35 @@ import type {
 
 export namespace LegalSupportCase {
   export type PropertyKeys =
-    | 'caseId'
+    | 'canonicalTargetId'
+    | 'caseStatus'
+    | 'caseTitle'
     | 'chokaiJotai'
     | 'chokaiKokuchiAt'
-    | 'credentialCardRef'
-    | 'disputeArisen'
+    | 'closedAt'
+    | 'createdAt'
     | 'documentType'
     | 'egressPermitted'
+    | 'entityId'
     | 'evaluatedAt'
+    | 'executionMode'
     | 'gaibuKenshoJotai'
-    | 'jurisdiction'
+    | 'governanceStatus'
     | 'knownGapsSlaMaxNichi'
-    | 'revenueModelCode'
-    | 'revenuePolicyId'
-    | 'serviceMode'
+    | 'ontologyVerificationState'
+    | 'openedAt'
+    | 'repositoryAnchorId'
     | 'shomeiId'
-    | 'status'
+    | 'updatedAt'
+    | 'urgencyLevel'
+    | 'validationDigest'
     | 'yakuwari';
 
   export interface Links {
     readonly ankenShomeiRecords: AnkenShomei.ObjectSet;
-    readonly documentAssemblyDrafts: DocumentAssemblyDraft.ObjectSet;
-    readonly governorDecisionReceipts: GovernorDecisionReceipt.ObjectSet;
-    readonly legalJurisdiction: $SingleLinkAccessor<LegalJurisdiction>;
-    readonly licensedLawyerHandoffs: LicensedLawyerHandoff.ObjectSet;
-    readonly revenueGatePolicy: $SingleLinkAccessor<RevenueGatePolicy>;
+    readonly assemblyDrafts: DocumentAssemblyDraft.ObjectSet;
+    readonly governingReceipt: $SingleLinkAccessor<GovernorDecisionReceipt>;
+    readonly lawyerHandoffs: LicensedLawyerHandoff.ObjectSet;
     readonly rinriShohekiKensaRecords: RinriShohekiKensa.ObjectSet;
   }
 
@@ -55,9 +57,21 @@ export namespace LegalSupportCase {
     /**
      *   property status: active
      *
-     *   display name: 'CaseId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly caseId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CaseStatus'
+     */
+    readonly caseStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CaseTitle'
+     */
+    readonly caseTitle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,19 +83,19 @@ export namespace LegalSupportCase {
      *
      *   display name: 'ChokaiKokuchiAt'
      */
-    readonly chokaiKokuchiAt: $PropType['string'] | undefined;
+    readonly chokaiKokuchiAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CredentialCardRef'
+     *   display name: 'ClosedAt'
      */
-    readonly credentialCardRef: $PropType['string'] | undefined;
+    readonly closedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DisputeArisen'
+     *   display name: 'CreatedAt'
      */
-    readonly disputeArisen: $PropType['boolean'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -97,9 +111,21 @@ export namespace LegalSupportCase {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'EvaluatedAt'
      */
-    readonly evaluatedAt: $PropType['string'] | undefined;
+    readonly evaluatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExecutionMode'
+     */
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,9 +135,9 @@ export namespace LegalSupportCase {
     /**
      *   property status: active
      *
-     *   display name: 'Jurisdiction'
+     *   display name: 'GovernanceStatus'
      */
-    readonly jurisdiction: $PropType['string'] | undefined;
+    readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,21 +147,21 @@ export namespace LegalSupportCase {
     /**
      *   property status: active
      *
-     *   display name: 'RevenueModelCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly revenueModelCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RevenuePolicyId'
+     *   display name: 'OpenedAt'
      */
-    readonly revenuePolicyId: $PropType['string'] | undefined;
+    readonly openedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ServiceMode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly serviceMode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -145,9 +171,21 @@ export namespace LegalSupportCase {
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'UpdatedAt'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UrgencyLevel'
+     */
+    readonly urgencyLevel: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -175,16 +213,16 @@ export interface LegalSupportCase extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'LegalSupportCase';
-  primaryKeyApiName: 'caseId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: LegalSupportCase.ObjectSet;
     props: LegalSupportCase.Props;
     linksType: LegalSupportCase.Links;
     strictProps: LegalSupportCase.StrictProps;
-    requiredProps: 'caseId';
+    requiredProps: 'entityId';
     apiName: 'LegalSupportCase';
-    description: 'Governed legal-document and procedure support case bound to a catalogued jurisdiction, permitted revenue policy, Green-Cross egress gate, credentialCardRef, matter-bound shomei, and canonical romaji yakuwari.';
+    description: 'A user-initiated legal-document or procedure-support engagement tracked through the itonami advisor-governor lifecycle.';
     displayName: 'Legal Support Case';
     icon: {
       type: 'blueprint';
@@ -192,27 +230,41 @@ export interface LegalSupportCase extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
       ankenShomeiRecords: $ObjectMetadata.Link<AnkenShomei, true>;
-      documentAssemblyDrafts: $ObjectMetadata.Link<DocumentAssemblyDraft, true>;
-      governorDecisionReceipts: $ObjectMetadata.Link<GovernorDecisionReceipt, true>;
-      legalJurisdiction: $ObjectMetadata.Link<LegalJurisdiction, false>;
-      licensedLawyerHandoffs: $ObjectMetadata.Link<LicensedLawyerHandoff, true>;
-      revenueGatePolicy: $ObjectMetadata.Link<RevenueGatePolicy, false>;
+      assemblyDrafts: $ObjectMetadata.Link<DocumentAssemblyDraft, true>;
+      governingReceipt: $ObjectMetadata.Link<GovernorDecisionReceipt, false>;
+      lawyerHandoffs: $ObjectMetadata.Link<LicensedLawyerHandoff, true>;
       rinriShohekiKensaRecords: $ObjectMetadata.Link<RinriShohekiKensa, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'caseId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CaseId'
+       *   display name: 'CanonicalTargetId'
        */
-      caseId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CaseStatus'
+       */
+      caseStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CaseTitle'
+       */
+      caseTitle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,19 +276,19 @@ export interface LegalSupportCase extends $ObjectTypeDefinition {
        *
        *   display name: 'ChokaiKokuchiAt'
        */
-      chokaiKokuchiAt: $PropertyDef<'string', 'nullable', 'single'>;
+      chokaiKokuchiAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CredentialCardRef'
+       *   display name: 'ClosedAt'
        */
-      credentialCardRef: $PropertyDef<'string', 'nullable', 'single'>;
+      closedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DisputeArisen'
+       *   display name: 'CreatedAt'
        */
-      disputeArisen: $PropertyDef<'boolean', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -252,9 +304,21 @@ export interface LegalSupportCase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EvaluatedAt'
        */
-      evaluatedAt: $PropertyDef<'string', 'nullable', 'single'>;
+      evaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExecutionMode'
+       */
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -264,9 +328,9 @@ export interface LegalSupportCase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Jurisdiction'
+       *   display name: 'GovernanceStatus'
        */
-      jurisdiction: $PropertyDef<'string', 'nullable', 'single'>;
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -276,21 +340,21 @@ export interface LegalSupportCase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RevenueModelCode'
+       *   display name: 'OntologyVerificationState'
        */
-      revenueModelCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RevenuePolicyId'
+       *   display name: 'OpenedAt'
        */
-      revenuePolicyId: $PropertyDef<'string', 'nullable', 'single'>;
+      openedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ServiceMode'
+       *   display name: 'RepositoryAnchorId'
        */
-      serviceMode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -300,9 +364,21 @@ export interface LegalSupportCase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'UpdatedAt'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UrgencyLevel'
+       */
+      urgencyLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -312,7 +388,7 @@ export interface LegalSupportCase extends $ObjectTypeDefinition {
     };
     rid: 'ri.LegalSupportCase';
     status: 'ACTIVE';
-    titleProperty: 'caseId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -322,7 +398,7 @@ export const LegalSupportCase = {
   type: 'object',
   apiName: 'LegalSupportCase',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'caseId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.LegalSupportCase',
