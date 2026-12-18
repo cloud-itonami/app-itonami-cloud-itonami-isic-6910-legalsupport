@@ -1,9 +1,9 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isic-691-v1",
   "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiIsic6910Legals",
-  "ontologySha256": "83a8ffb8eb9ce9ede85474d14091d6750033ae5d0c25fbea752f327eed8f1676",
-  "ontologyMetadataSha256": "142c1cbeb686bab3b091eb1e8ab6e03f5f590fedf1326db279cd5573727cbdc4",
-  "sdkTreeSha256": "049a8bdc143db2108a882820fbfacf63c42edf4ccad6beaf9f50a47ebe8426f6",
+  "ontologySha256": "a0ac685e8a577dabb78dcde57afd4898bea61f0140f0bdc5d71a73451eb46d7f",
+  "ontologyMetadataSha256": "0d48424471248668b998feb2115d429ecbf000d3be0b70d7fac974ec73d1e48a",
+  "sdkTreeSha256": "5ef20327521c59a47d14744cb1cc16652440d1c13e92696f087a0ed740cd605b",
   "fileCount": 26,
   "files": [
     {
@@ -32,11 +32,11 @@
     },
     {
       "path": "sdk/ontology/actions/createLegalSupportCase.ts",
-      "sha256": "e2908f1ddbfa7a4546f6e105e820ec4af530728b4bfa14c2ddc8a48c1910cae8"
+      "sha256": "88585666f523c54001eb0e6c6aa3e4cd7fa2791861e53d65679686bbce5b0c74"
     },
     {
       "path": "sdk/ontology/actions/createLicensedLawyerHandoff.ts",
-      "sha256": "fd306b6886dbaeb9825b97286c273db9aa4a68d35b98a8a66d9b8542b4ad2bc9"
+      "sha256": "0979cbebaab375b1f1a3df3ddef14623b3e65b7f5d9aaab4bb72459de50bb775"
     },
     {
       "path": "sdk/ontology/actions/createRinriShohekiKensa.ts",
@@ -44,7 +44,7 @@
     },
     {
       "path": "sdk/ontology/actions/modifyLegalSupportCase.ts",
-      "sha256": "6f135a77f9a0b2715b149c0cbc25385034581464c63054d4bc44fbc186ad29fa"
+      "sha256": "4733c4bbcbbf07aac28976de33ddebc5f6a180e23094c2bd0b6f44d7bc6c7cb1"
     },
     {
       "path": "sdk/ontology/actions/recordGovernorDecisionReceipt.ts",
@@ -88,11 +88,11 @@
     },
     {
       "path": "sdk/ontology/objects/LegalSupportCase.ts",
-      "sha256": "36e77491cc4682572977febfe4921dbb53c64757c1014d435e0d158eebaab44c"
+      "sha256": "e23afb33ffff0a2c01521916934e4f2ae55dbdf35ad16e6156d49401c4badd73"
     },
     {
       "path": "sdk/ontology/objects/LicensedLawyerHandoff.ts",
-      "sha256": "6563fe64f279fdd1e1374c4692f500f13437cd4911ebc16e03fc85266b1fffa4"
+      "sha256": "ac3ee8d9aa4460794f47967336afb114fea360a3760537220ee68d48ac083528"
     },
     {
       "path": "sdk/ontology/objects/RepositoryAnchor.ts",

@@ -710,6 +710,15 @@
           "required": true,
           "typeClasses": []
         },
+        "disputeArisen": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "DisputeArisen",
+          "required": false,
+          "typeClasses": []
+        },
         "documentType": {
           "dataType": {
             "type": "string"
@@ -817,6 +826,15 @@
             }
           }
         },
+        "jurisdiction": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Jurisdiction",
+          "required": true,
+          "typeClasses": []
+        },
         "knownGapsSlaMaxNichi": {
           "dataType": {
             "type": "integer"
@@ -851,6 +869,24 @@
           "description": "",
           "displayName": "RepositoryAnchorId",
           "required": false,
+          "typeClasses": []
+        },
+        "revenueModelCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RevenueModelCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "serviceMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ServiceMode",
+          "required": true,
           "typeClasses": []
         },
         "shomeiId": {
@@ -1107,6 +1143,15 @@
           },
           "description": "",
           "displayName": "LawyerLicenseId",
+          "required": true,
+          "typeClasses": []
+        },
+        "licenseVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "LicenseVerified",
           "required": true,
           "typeClasses": []
         },
@@ -1502,7 +1547,7 @@
       "operations": [
         {
           "objectTypeApiName": "LegalSupportCase",
-          "type": "createObject"
+          "type": "modifyObject"
         }
       ],
       "parameters": {
@@ -1521,7 +1566,7 @@
           },
           "description": "",
           "displayName": "CaseStatus",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "caseTitle": {
@@ -1530,7 +1575,7 @@
           },
           "description": "",
           "displayName": "CaseTitle",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "chokaiJotai": {
@@ -1566,7 +1611,16 @@
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "disputeArisen": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "DisputeArisen",
+          "required": false,
           "typeClasses": []
         },
         "documentType": {
@@ -1575,7 +1629,7 @@
           },
           "description": "",
           "displayName": "DocumentType",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -1584,16 +1638,7 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "evaluatedAt": {
@@ -1611,26 +1656,8 @@
           },
           "description": "",
           "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
+          "required": false,
+          "typeClasses": []
         },
         "gaibuKenshoJotai": {
           "dataType": {
@@ -1647,34 +1674,17 @@
           },
           "description": "",
           "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
+          "required": false,
+          "typeClasses": []
+        },
+        "jurisdiction": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Jurisdiction",
+          "required": false,
+          "typeClasses": []
         },
         "knownGapsSlaMaxNichi": {
           "dataType": {
@@ -1683,6 +1693,17 @@
           "description": "",
           "displayName": "KnownGapsSlaMaxNichi",
           "required": false,
+          "typeClasses": []
+        },
+        "objectToModifyParameter": {
+          "dataType": {
+            "objectApiName": "LegalSupportCase",
+            "objectTypeApiName": "LegalSupportCase",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Modify object",
+          "required": true,
           "typeClasses": []
         },
         "ontologyVerificationState": {
@@ -1709,6 +1730,24 @@
           },
           "description": "",
           "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "revenueModelCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RevenueModelCode",
+          "required": false,
+          "typeClasses": []
+        },
+        "serviceMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ServiceMode",
           "required": false,
           "typeClasses": []
         },
@@ -1745,7 +1784,7 @@
           },
           "description": "",
           "displayName": "ValidationDigest",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "yakuwari": {
@@ -3411,6 +3450,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "disputeArisen": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "DisputeArisen",
+            "rid": "ri.LegalSupportCase.disputeArisen",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "documentType": {
             "dataType": {
               "type": "string"
@@ -3495,6 +3546,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "jurisdiction": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Jurisdiction",
+            "rid": "ri.LegalSupportCase.jurisdiction",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "knownGapsSlaMaxNichi": {
             "dataType": {
               "type": "integer"
@@ -3537,6 +3600,30 @@
             },
             "displayName": "RepositoryAnchorId",
             "rid": "ri.LegalSupportCase.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "revenueModelCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RevenueModelCode",
+            "rid": "ri.LegalSupportCase.revenueModelCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "serviceMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ServiceMode",
+            "rid": "ri.LegalSupportCase.serviceMode",
             "status": {
               "type": "active"
             },
@@ -3843,6 +3930,18 @@
             },
             "displayName": "LawyerLicenseId",
             "rid": "ri.LicensedLawyerHandoff.lawyerLicenseId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "licenseVerified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "LicenseVerified",
+            "rid": "ri.LicensedLawyerHandoff.licenseVerified",
             "status": {
               "type": "active"
             },

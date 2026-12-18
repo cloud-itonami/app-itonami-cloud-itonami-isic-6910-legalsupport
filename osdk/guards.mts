@@ -7,8 +7,8 @@
 //   - S42.9.27 (N03): immediate HOLD on disciplinary revocation / suspension notice
 //   - 004: external verification fail-closed
 //   - 6-role Japanese romaji ethical walls (yakuwari) and exclusive-practice boundaries
-// The 005 known-gaps freshness SLA needs the jurisdiction rule corpus and stays enforced
-// in src/legalsupport/admissibility.cljk.
+//   - 005: known-gaps freshness SLA
+//   - jurisdiction / revenue-mode admissibility and N02/N04 live re-evaluation
 
 export interface ValidationFailure {
   readonly code: string;
@@ -36,8 +36,25 @@ export const CHOKAI_SHIKKO_JOTAI: ReadonlySet<string> = new Set([
   "disbarred",
 ]);
 
+export const REFUSED_REVENUE_MODES: ReadonlySet<string> = new Set([
+  "revenue/per-referral-fee",
+  "revenue/success-fee-share",
+]);
+
+export const KNOWN_GAPS_SLA_MAX_NICHI = 180;
+
+export interface JurisdictionCatalog {
+  readonly jurisdictions: ReadonlySet<string>;
+  readonly verdicts: ReadonlyMap<string, { readonly verdict: string }>;
+  readonly rules: ReadonlyMap<string, ReadonlyArray<{ readonly id: string; readonly jurisdiction: string; readonly retrievedAt?: string }>>;
+  readonly knownGaps: ReadonlyMap<string, readonly string[]>;
+}
+
+export type JurisdictionModeKind = "service" | "revenue";
+
 const ISO8601_RE =
   /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|([+-])(\d{2}):(\d{2})))?$/;
+const GAP_DATE_RE = /(\d{4}-\d{2}-\d{2})/;
 
 const YAKUWARI_KINSHI_KOI: Record<string, ReadonlySet<string>> = {
   "bengo-soudan": new Set(["bengoshi-seisa", "jimusho-kanri", "dairi-koso", "saiban-handan", "kensatsu-kiso", "gyosei-shobun"]),
@@ -85,6 +102,11 @@ function asString(value: unknown): string {
 }
 
 export function normalizeModeCode(raw: string): string {
+  const trimmed = raw.trim();
+  return trimmed.startsWith(":") ? trimmed.slice(1) : trimmed;
+}
+
+export function normalizeRevenueModelCode(raw: string): string {
   const trimmed = raw.trim();
   return trimmed.startsWith(":") ? trimmed.slice(1) : trimmed;
 }
@@ -150,6 +172,87 @@ export function validateGaibuKensho(gaibuKenshoJotai: unknown): ValidationFailur
     ];
   }
   return [];
+}
+
+export function validateSendoSla(
+  catalog: JurisdictionCatalog,
+  jurisdiction: string,
+  evaluatedAt: unknown,
+  maxNichi: unknown = KNOWN_GAPS_SLA_MAX_NICHI,
+): ValidationFailure[] {
+  const max = typeof maxNichi === "number" ? maxNichi : Number(maxNichi);
+  if (!catalog.jurisdictions.has(jurisdiction)) {
+    return [
+      {
+        code: "sendo-sla-mi-shusai",
+        parameter: "jurisdiction",
+        message: `Jurisdiction ${JSON.stringify(jurisdiction)} is uncatalogued for freshness SLA`,
+      },
+    ];
+  }
+  const evalMs = parseIso8601Ms(evaluatedAt);
+  if (evalMs === null || !Number.isInteger(max) || max <= 0) {
+    return [
+      {
+        code: "sendo-sla-kijunbi-fubi",
+        parameter: "evaluatedAt",
+        message: `Invalid freshness SLA evaluatedAt=${JSON.stringify(evaluatedAt)} or maxNichi=${String(maxNichi)}`,
+      },
+    ];
+  }
+  const rules = catalog.rules.get(jurisdiction) ?? [];
+  if (rules.length === 0) {
+    return [
+      {
+        code: "known-gaps-sendo-sla-choka",
+        parameter: "evaluatedAt",
+        message: `005: no rules found for ${jurisdiction} (fail-closed)`,
+      },
+    ];
+  }
+  let oldestMs: number | null = null;
+  let oldestStr = "";
+  for (const rule of rules) {
+    const retrieved = asString(rule.retrievedAt);
+    const ms = parseIso8601Ms(retrieved);
+    if (ms === null) {
+      return [
+        {
+          code: "known-gaps-sendo-sla-choka",
+          parameter: "evaluatedAt",
+          message: `005: rule ${rule.id} missing valid retrievedAt`,
+        },
+      ];
+    }
+    if (oldestMs === null || ms < oldestMs) {
+      oldestMs = ms;
+      oldestStr = retrieved;
+    }
+  }
+  const failures: ValidationFailure[] = [];
+  if (oldestMs !== null) {
+    const ageNichi = Math.trunc(evalMs / 86400000) - Math.trunc(oldestMs / 86400000);
+    if (ageNichi > max) {
+      failures.push({
+        code: "known-gaps-sendo-sla-choka",
+        parameter: "evaluatedAt",
+        message: `005: oldest rule retrievedAt=${oldestStr} is ${ageNichi} days old (> SLA ${max} days)`,
+      });
+    }
+  }
+  for (const gap of catalog.knownGaps.get(jurisdiction) ?? []) {
+    const match = GAP_DATE_RE.exec(gap);
+    if (!match) continue;
+    const gapMs = parseIso8601Ms(match[1]);
+    if (gapMs !== null && evalMs >= gapMs) {
+      failures.push({
+        code: "known-gaps-sendo-sla-choka",
+        parameter: "evaluatedAt",
+        message: `005: known-gap effective date ${match[1]} reached (re-verification required)`,
+      });
+    }
+  }
+  return failures;
 }
 
 export function validateRinriShohekiParams(params: Record<string, unknown>): ValidationFailure[] {
@@ -244,7 +347,10 @@ export function validateRinriShohekiParams(params: Record<string, unknown>): Val
           message: `Ethical wall violation: ${yakuwari} <-> ${taisho} requires eachOperationDoi=true`,
         });
       }
-    } else {
+    } else if (
+      (yakuwari === "bengo-bengoshi" || yakuwari === "horitsu-jimusho") &&
+      (taisho === "bengo-bengoshi" || taisho === "horitsu-jimusho")
+    ) {
       const j1 = asString(params.jimushoId);
       const j2 = asString(params.taishoJimushoId);
       if (!j1 || !j2 || j1 !== j2) {
@@ -255,6 +361,187 @@ export function validateRinriShohekiParams(params: Record<string, unknown>): Val
         });
       }
     }
+  }
+  return failures;
+}
+
+function catalogKey(jurisdiction: string, modeKind: JurisdictionModeKind, mode: string): string {
+  return `${jurisdiction}\u0000${modeKind}\u0000${normalizeModeCode(mode)}`;
+}
+
+export function resolveCatalogVerdict(
+  catalog: JurisdictionCatalog,
+  jurisdiction: string,
+  modeKind: JurisdictionModeKind,
+  rawMode: string,
+): { verdict: string; covered: boolean } {
+  if (!catalog.jurisdictions.has(jurisdiction)) return { verdict: "uncovered", covered: false };
+  const row = catalog.verdicts.get(catalogKey(jurisdiction, modeKind, rawMode));
+  return row ? { verdict: row.verdict, covered: true } : { verdict: "uncovered", covered: false };
+}
+
+export function validateModeAdmissibility(
+  catalog: JurisdictionCatalog,
+  jurisdiction: string,
+  modeKind: JurisdictionModeKind,
+  rawMode: string,
+  shomeiId: string,
+  caseId: string,
+  evaluatedAt: unknown,
+  lookupShomei: (id: string) => Record<string, unknown> | undefined,
+): ValidationFailure[] {
+  const mode = normalizeModeCode(rawMode);
+  if (!mode) return [];
+  if (!catalog.jurisdictions.has(jurisdiction)) {
+    return [
+      {
+        code: "jurisdiction-uncatalogued-fail-closed",
+        parameter: "jurisdiction",
+        message: `Jurisdiction ${JSON.stringify(jurisdiction)} is not in the catalogued jurisdiction fact catalog (fail-closed refusal)`,
+      },
+    ];
+  }
+  const row = catalog.verdicts.get(catalogKey(jurisdiction, modeKind, mode));
+  const verdict = row?.verdict ?? "uncovered";
+  if (verdict === "admissible") return [];
+  if (verdict !== "conditional") {
+    return [
+      {
+        code: modeKind === "service" ? "service-mode-not-admissible" : "revenue-mode-not-admissible",
+        parameter: modeKind === "service" ? "serviceMode" : "revenueModelCode",
+        message: `${modeKind} mode ${JSON.stringify(mode)} in ${jurisdiction} has verdict ${JSON.stringify(verdict)} (fail-closed)`,
+      },
+    ];
+  }
+  const id = shomeiId.trim();
+  if (/^\[.*\]$/.test(id)) {
+    return [
+      {
+        code: "shomei-hadaka-tuple-kyohi",
+        parameter: "shomeiId",
+        message: `Bare tuple attestation ${JSON.stringify(id)} is rejected fail-closed; AnkenShomei with caseId and expiresAt is required`,
+      },
+    ];
+  }
+  if (!id) {
+    return [
+      {
+        code: modeKind === "service" ? "service-mode-not-admissible" : "revenue-mode-not-admissible",
+        parameter: "shomeiId",
+        message: `Conditional ${modeKind} mode ${JSON.stringify(mode)} in ${jurisdiction} requires a registered AnkenShomei`,
+      },
+    ];
+  }
+  const shomei = lookupShomei(id);
+  if (!shomei) {
+    return [
+      {
+        code: modeKind === "service" ? "service-mode-not-admissible" : "revenue-mode-not-admissible",
+        parameter: "shomeiId",
+        message: `Conditional ${modeKind} mode ${JSON.stringify(mode)} in ${jurisdiction} requires a registered AnkenShomei`,
+      },
+    ];
+  }
+  const failures: ValidationFailure[] = [];
+  if (asString(shomei.caseId) !== caseId) {
+    failures.push({
+      code: "shomei-anken-oudan-replay",
+      parameter: "shomeiId",
+      message: `B10-6910-N01 cross-matter replay refused: AnkenShomei ${id} is bound to ${JSON.stringify(shomei.caseId)}, not ${JSON.stringify(caseId)}`,
+    });
+  }
+  if (
+    asString(shomei.shomeiKind) !== modeKind ||
+    normalizeModeCode(asString(shomei.mode)) !== mode
+  ) {
+    failures.push({
+      code: "shomei-keishiki-fubi",
+      parameter: "shomeiId",
+      message: `AnkenShomei ${id} does not match (${modeKind}, ${mode})`,
+    });
+  }
+  const attestedMs = parseIso8601Ms(shomei.attestedAt);
+  const expiresMs = parseIso8601Ms(shomei.expiresAt);
+  const evalMs = parseIso8601Ms(evaluatedAt);
+  if (attestedMs === null || expiresMs === null || attestedMs > expiresMs) {
+    failures.push({
+      code: "shomei-keishiki-fubi",
+      parameter: "shomeiId",
+      message: `AnkenShomei ${id} has invalid attestedAt/expiresAt window`,
+    });
+  } else if (evalMs === null || evalMs > expiresMs) {
+    failures.push({
+      code: "shomei-kigen-gire",
+      parameter: "evaluatedAt",
+      message: `AnkenShomei ${id} expired at ${asString(shomei.expiresAt)} for evaluatedAt=${JSON.stringify(evaluatedAt)}`,
+    });
+  }
+  return failures;
+}
+
+export function validateCaseAdmissibility(
+  catalog: JurisdictionCatalog,
+  params: Record<string, unknown>,
+  lookupShomei: (id: string) => Record<string, unknown> | undefined,
+  requireMode: boolean,
+  hasVerifiedHandoff = false,
+): ValidationFailure[] {
+  const failures: ValidationFailure[] = [];
+  const jurisdiction = asString(params.jurisdiction);
+  const caseId = asString(params.entityId);
+  const serviceMode = normalizeModeCode(asString(params.serviceMode));
+  const revenueMode = normalizeRevenueModelCode(asString(params.revenueModelCode));
+  const shomeiId = asString(params.shomeiId);
+  const evaluatedAt = params.evaluatedAt;
+
+  if (serviceMode) {
+    failures.push(...validateModeAdmissibility(catalog, jurisdiction, "service", serviceMode, shomeiId, caseId, evaluatedAt, lookupShomei));
+  } else if (requireMode) {
+    failures.push({
+      code: "service-mode-required",
+      parameter: "serviceMode",
+      message: "serviceMode is required",
+    });
+  }
+  if (revenueMode) {
+    if (REFUSED_REVENUE_MODES.has(revenueMode)) {
+      failures.push({
+        code: "revenue-model-refused-by-design",
+        parameter: "revenueModelCode",
+        message: `Revenue model ${JSON.stringify(revenueMode)} is refused by design (referral-fee-free invariant)`,
+      });
+    } else {
+      failures.push(...validateModeAdmissibility(catalog, jurisdiction, "revenue", revenueMode, shomeiId, caseId, evaluatedAt, lookupShomei));
+    }
+  } else if (requireMode) {
+    failures.push({
+      code: "revenue-model-required",
+      parameter: "revenueModelCode",
+      message: "revenueModelCode is required",
+    });
+  }
+
+  failures.push(...validateChokaiShikko(params.chokaiJotai, params.chokaiKokuchiAt, evaluatedAt));
+  failures.push(...validateGaibuKensho(params.gaibuKenshoJotai));
+  if (params.knownGapsSlaMaxNichi !== undefined && params.knownGapsSlaMaxNichi !== null) {
+    failures.push(...validateSendoSla(catalog, jurisdiction, evaluatedAt, params.knownGapsSlaMaxNichi));
+  }
+  const yakuwari = asString(params.yakuwari);
+  if (yakuwari) {
+    failures.push(...validateRinriShohekiParams({ yakuwari, serviceMode, disputeArisen: params.disputeArisen === true }));
+  }
+  if (
+    params.disputeArisen === true &&
+    serviceMode !== "" &&
+    serviceMode !== "mode/lawyer-reviewed" &&
+    serviceMode !== "mode/inhouse-reviewed" &&
+    !hasVerifiedHandoff
+  ) {
+    failures.push({
+      code: "no-licensed-reviewer",
+      parameter: "disputeArisen",
+      message: "N04 dispute containment: disputed matter requires a verified licensed reviewer",
+    });
   }
   return failures;
 }
@@ -307,6 +594,13 @@ export function validateLawyerHandoffD9(params: Record<string, unknown>): Valida
       message: "referralFeeCharged must strictly be false in every jurisdiction",
     });
   }
+  if (params.licenseVerified !== true) {
+    failures.push({
+      code: "licensed-reviewer-unverified",
+      parameter: "licenseVerified",
+      message: "Assigned lawyer must pass licence verification (:req/licence-verified)",
+    });
+  }
   const targetJurisdiction = asString(params.targetJurisdiction);
   if ((targetJurisdiction === "JPN" || params.o9JimushoNaiGentei === false) && params.o9JimushoNaiGentei !== true) {
     failures.push({
@@ -321,7 +615,10 @@ export function validateLawyerHandoffD9(params: Record<string, unknown>): Valida
 }
 
 // B10-6910-N01: an AnkenShomei must be matter-bound and carry a valid attestation window.
-export function validateAnkenShomeiRecord(params: Record<string, unknown>): ValidationFailure[] {
+export function validateAnkenShomeiRecord(
+  params: Record<string, unknown>,
+  catalog: JurisdictionCatalog,
+): ValidationFailure[] {
   const failures: ValidationFailure[] = [];
   const id = asString(params.entityId);
   if (/^\[.*\]$/.test(id)) {
@@ -336,17 +633,44 @@ export function validateAnkenShomeiRecord(params: Record<string, unknown>): Vali
   if (!asString(params.caseId)) {
     failures.push({ code: "shomei-keishiki-fubi", parameter: "caseId", message: "B10-6910-N01 requires matter-bound caseId on AnkenShomei" });
   }
+  const jurisdiction = asString(params.jurisdiction);
+  if (!catalog.jurisdictions.has(jurisdiction)) {
+    failures.push({
+      code: "jurisdiction-uncatalogued-fail-closed",
+      parameter: "jurisdiction",
+      message: `Jurisdiction ${JSON.stringify(jurisdiction)} is not catalogued`,
+    });
+  }
   const kind = asString(params.shomeiKind);
   if (kind !== "service" && kind !== "revenue") {
     failures.push({ code: "shomei-keishiki-fubi", parameter: "shomeiKind", message: `shomeiKind must be service or revenue, got ${JSON.stringify(kind)}` });
   }
-  if (!normalizeModeCode(asString(params.mode))) {
+  const rawMode = asString(params.mode);
+  const mode = normalizeModeCode(rawMode);
+  if (/^\[.*\]$/.test(rawMode) || /^\[.*\]$/.test(mode)) {
+    failures.push({
+      code: "shomei-hadaka-tuple-kyohi",
+      parameter: "mode",
+      message: "Bare tuple attestations are rejected fail-closed",
+    });
+  }
+  if (!mode) {
     failures.push({ code: "shomei-keishiki-fubi", parameter: "mode", message: "AnkenShomei requires a mode" });
   }
   const attestedMs = parseIso8601Ms(params.attestedAt);
   const expiresMs = parseIso8601Ms(params.expiresAt);
   if (attestedMs === null || expiresMs === null || attestedMs > expiresMs) {
     failures.push({ code: "shomei-keishiki-fubi", parameter: "expiresAt", message: "AnkenShomei has an invalid attestedAt/expiresAt window" });
+  }
+  if ((kind === "service" || kind === "revenue") && catalog.jurisdictions.has(jurisdiction)) {
+    const verdict = resolveCatalogVerdict(catalog, jurisdiction, kind, mode).verdict;
+    if (verdict !== "conditional") {
+      failures.push({
+        code: "shomei-conditional-only",
+        parameter: "mode",
+        message: `AnkenShomei may only unlock 'conditional' verdicts; (${jurisdiction}, ${kind}, ${mode}) is ${JSON.stringify(verdict)}`,
+      });
+    }
   }
   return failures;
 }

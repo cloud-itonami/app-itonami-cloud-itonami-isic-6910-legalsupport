@@ -7,6 +7,7 @@ import type {
   ApplyBatchActionOptions,
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
+import type { LegalSupportCase } from '../objects/LegalSupportCase.js';
 
 export namespace modifyLegalSupportCase {
   // Represents the definition of the parameters for the action
@@ -20,13 +21,13 @@ export namespace modifyLegalSupportCase {
     caseStatus: {
       displayName: 'CaseStatus';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     caseTitle: {
       displayName: 'CaseTitle';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     chokaiJotai: {
@@ -50,26 +51,26 @@ export namespace modifyLegalSupportCase {
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
+    };
+    disputeArisen: {
+      displayName: 'DisputeArisen';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     documentType: {
       displayName: 'DocumentType';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
-    };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     evaluatedAt: {
       displayName: 'EvaluatedAt';
@@ -80,7 +81,7 @@ export namespace modifyLegalSupportCase {
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     gaibuKenshoJotai: {
@@ -92,7 +93,13 @@ export namespace modifyLegalSupportCase {
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    jurisdiction: {
+      displayName: 'Jurisdiction';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     knownGapsSlaMaxNichi: {
@@ -100,6 +107,12 @@ export namespace modifyLegalSupportCase {
       multiplicity: false;
       nullable: true;
       type: 'integer';
+    };
+    objectToModifyParameter: {
+      displayName: 'Modify object';
+      multiplicity: false;
+      nullable: false;
+      type: ActionMetadata.DataType.Object<LegalSupportCase>;
     };
     ontologyVerificationState: {
       displayName: 'OntologyVerificationState';
@@ -115,6 +128,18 @@ export namespace modifyLegalSupportCase {
     };
     repositoryAnchorId: {
       displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revenueModelCode: {
+      displayName: 'RevenueModelCode';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    serviceMode: {
+      displayName: 'ServiceMode';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -140,7 +165,7 @@ export namespace modifyLegalSupportCase {
     validationDigest: {
       displayName: 'ValidationDigest';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     yakuwari: {
@@ -157,9 +182,9 @@ export namespace modifyLegalSupportCase {
   export interface Params {
     readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly caseStatus: ActionParam.PrimitiveType<'string'>;
+    readonly caseStatus?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly caseTitle: ActionParam.PrimitiveType<'string'>;
+    readonly caseTitle?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly chokaiJotai?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -167,23 +192,27 @@ export namespace modifyLegalSupportCase {
 
     readonly closedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly createdAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly documentType: ActionParam.PrimitiveType<'string'>;
+    readonly disputeArisen?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+    readonly documentType?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
+    readonly egressPermitted?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly evaluatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+    readonly executionMode?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly gaibuKenshoJotai?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+    readonly governanceStatus?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly jurisdiction?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly knownGapsSlaMaxNichi?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly objectToModifyParameter: ActionParam.ObjectType<LegalSupportCase>;
 
     readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -191,13 +220,17 @@ export namespace modifyLegalSupportCase {
 
     readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
+    readonly revenueModelCode?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly serviceMode?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly shomeiId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly urgencyLevel?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+    readonly validationDigest?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly yakuwari?: ActionParam.PrimitiveType<'string'> | null;
   }
@@ -227,27 +260,31 @@ export namespace modifyLegalSupportCase {
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
- * @param {ActionParam.PrimitiveType<"string">} caseStatus
- * @param {ActionParam.PrimitiveType<"string">} caseTitle
+ * @param {ActionParam.PrimitiveType<"string">} [caseStatus]
+ * @param {ActionParam.PrimitiveType<"string">} [caseTitle]
  * @param {ActionParam.PrimitiveType<"string">} [chokaiJotai]
  * @param {ActionParam.PrimitiveType<"timestamp">} [chokaiKokuchiAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [closedAt]
- * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} documentType
- * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [createdAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [disputeArisen]
+ * @param {ActionParam.PrimitiveType<"string">} [documentType]
+ * @param {ActionParam.PrimitiveType<"boolean">} [egressPermitted]
  * @param {ActionParam.PrimitiveType<"timestamp">} [evaluatedAt]
- * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} [executionMode]
  * @param {ActionParam.PrimitiveType<"string">} [gaibuKenshoJotai]
- * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [governanceStatus]
+ * @param {ActionParam.PrimitiveType<"string">} [jurisdiction]
  * @param {ActionParam.PrimitiveType<"integer">} [knownGapsSlaMaxNichi]
+ * @param {ActionParam.ObjectType<LegalSupportCase>} objectToModifyParameter
  * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [openedAt]
  * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [revenueModelCode]
+ * @param {ActionParam.PrimitiveType<"string">} [serviceMode]
  * @param {ActionParam.PrimitiveType<"string">} [shomeiId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"integer">} [urgencyLevel]
- * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [validationDigest]
  * @param {ActionParam.PrimitiveType<"string">} [yakuwari]
  */
 export interface modifyLegalSupportCase extends ActionDefinition<modifyLegalSupportCase.Signatures> {
@@ -257,8 +294,8 @@ export interface modifyLegalSupportCase extends ActionDefinition<modifyLegalSupp
     displayName: 'Modify Legal Support Case';
     modifiedEntities: {
       LegalSupportCase: {
-        created: true;
-        modified: false;
+        created: false;
+        modified: true;
       };
     };
     parameters: modifyLegalSupportCase.ParamsDefinition;

@@ -18,6 +18,7 @@ const validHandoff = (): Record<string, unknown> => ({
   entityId: "handoff-syn-001",
   caseId: "case-syn-001",
   lawyerLicenseId: "lic-syn-001",
+  licenseVerified: true,
   handoffTimestamp: T0,
   honninSentakuShoko: "honnin-chokusetsu-nyuryoku:syn-001",
   kohoSuisenNashi: true,
@@ -39,7 +40,7 @@ const validShomei = (overrides: Record<string, unknown> = {}): Record<string, un
   caseId: "case-syn-001",
   jurisdiction: "JPN",
   shomeiKind: "service",
-  mode: "mode/document-assembly",
+  mode: "mode/legal-analysis",
   attestedAt: "2026-12-01T00:00:00.000Z",
   expiresAt: "2026-12-31T00:00:00.000Z",
   egressPermitted: false,
@@ -48,9 +49,35 @@ const validShomei = (overrides: Record<string, unknown> = {}): Record<string, un
   ...overrides,
 });
 
+const validCase = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
+  entityId: "case-syn-001",
+  caseTitle: "synthetic",
+  caseStatus: "intake",
+  documentType: "doc/synthetic",
+  jurisdiction: "JPN",
+  serviceMode: "mode/lawyer-reviewed",
+  revenueModelCode: "revenue/law-firm-saas-license",
+  disputeArisen: false,
+  yakuwari: "bengo-soudan",
+  shomeiId: "",
+  evaluatedAt: T0,
+  chokaiJotai: "seijo",
+  gaibuKenshoJotai: "verified",
+  egressPermitted: false,
+  governanceStatus: "admitted",
+  createdAt: T0,
+  ...overrides,
+});
+
+function createSyntheticCase(runtime: ReturnType<typeof createDomainOsdkRuntime>, overrides: Record<string, unknown> = {}): void {
+  const result = runtime.executeAction("create-legal-support-case", "VALIDATE_AND_EXECUTE", validCase(overrides));
+  assert.equal(result.ok, true, result.reason);
+}
+
 describe("AWAI-4174 domain guards", () => {
   it("B10-6910-001 (D9) admits a fully evidenced user-selected handoff", () => {
     const runtime = createDomainOsdkRuntime();
+    createSyntheticCase(runtime);
     const result = runtime.executeAction("create-licensed-lawyer-handoff", "VALIDATE_AND_EXECUTE", validHandoff());
     assert.equal(result.ok, true, result.reason);
     assert.equal(runtime.listObjects("LicensedLawyerHandoff").length, 1);
@@ -69,6 +96,7 @@ describe("AWAI-4174 domain guards", () => {
     ];
     for (const [override, code] of cases) {
       const runtime = createDomainOsdkRuntime();
+      createSyntheticCase(runtime);
       const result = runtime.executeAction("create-licensed-lawyer-handoff", "VALIDATE_ONLY", {
         ...validHandoff(),
         ...override,
@@ -106,38 +134,84 @@ describe("AWAI-4174 domain guards", () => {
     );
     assert.ok(codes(badWindow).includes("shomei-keishiki-fubi"));
 
-    const baseCase = {
-      caseTitle: "synthetic",
-      caseStatus: "intake",
-      documentType: "doc/synthetic",
-      yakuwari: "bengo-soudan",
+    const ok = runtime.executeAction("create-legal-support-case", "VALIDATE_ONLY", validCase({
+      serviceMode: "mode/legal-analysis",
       shomeiId: "shomei-syn-001",
-      evaluatedAt: T0,
-      chokaiJotai: "seijo",
-      gaibuKenshoJotai: "verified",
-      egressPermitted: false,
-      governanceStatus: "admitted",
-      createdAt: T0,
-    };
-    const ok = runtime.executeAction("create-legal-support-case", "VALIDATE_ONLY", { ...baseCase, entityId: "case-syn-001" });
+    }));
     assert.equal(ok.ok, true, ok.reason);
 
-    const replay = runtime.executeAction("create-legal-support-case", "VALIDATE_ONLY", { ...baseCase, entityId: "case-syn-002" });
+    const replay = runtime.executeAction("create-legal-support-case", "VALIDATE_ONLY", validCase({
+      entityId: "case-syn-002",
+      serviceMode: "mode/legal-analysis",
+      shomeiId: "shomei-syn-001",
+    }));
     assert.ok(codes(replay).includes("shomei-anken-oudan-replay"));
 
-    const expired = runtime.executeAction("create-legal-support-case", "VALIDATE_ONLY", {
-      ...baseCase,
-      entityId: "case-syn-001",
+    const expired = runtime.executeAction("create-legal-support-case", "VALIDATE_ONLY", validCase({
+      serviceMode: "mode/legal-analysis",
+      shomeiId: "shomei-syn-001",
       evaluatedAt: "2027-01-15T00:00:00Z",
-    });
+    }));
     assert.ok(codes(expired).includes("shomei-kigen-gire"));
 
-    const unknownRole = runtime.executeAction("create-legal-support-case", "VALIDATE_ONLY", {
-      ...baseCase,
-      entityId: "case-syn-001",
+    const unknownRole = runtime.executeAction("create-legal-support-case", "VALIDATE_ONLY", validCase({
+      serviceMode: "mode/legal-analysis",
+      shomeiId: "shomei-syn-001",
       yakuwari: "paralegal",
-    });
+    }));
     assert.ok(codes(unknownRole).includes("rinri-shoheki-michi-yakuwari"));
+  });
+
+  it("rejects uncatalogued jurisdictions, refused revenue, and uncovered modes fail-closed", () => {
+    const runtime = createDomainOsdkRuntime();
+    const unknown = runtime.executeAction("create-legal-support-case", "VALIDATE_ONLY", validCase({ jurisdiction: "XXX" }));
+    assert.ok(codes(unknown).includes("jurisdiction-uncatalogued-fail-closed"));
+
+    const refused = runtime.executeAction("create-legal-support-case", "VALIDATE_ONLY", validCase({ revenueModelCode: "revenue/per-referral-fee" }));
+    assert.ok(codes(refused).includes("revenue-model-refused-by-design"));
+
+    const prohibited = runtime.executeAction("create-legal-support-case", "VALIDATE_ONLY", validCase({ serviceMode: "mode/referral-placement" }));
+    assert.ok(codes(prohibited).includes("service-mode-not-admissible"));
+  });
+
+  it("re-evaluates mid-matter revenue, dispute, discipline, verification, and freshness state", () => {
+    const runtime = createDomainOsdkRuntime();
+    createSyntheticCase(runtime, {
+      serviceMode: "mode/document-assembly",
+      knownGapsSlaMaxNichi: 180,
+    });
+
+    const revenueFlip = runtime.executeAction("modify-legal-support-case", "VALIDATE_ONLY", {
+      objectToModifyParameter: "case-syn-001",
+      revenueModelCode: "revenue/consumer-subscription",
+    });
+    assert.ok(codes(revenueFlip).includes("revenue-mode-not-admissible"));
+
+    const disputeFlip = runtime.executeAction("modify-legal-support-case", "VALIDATE_ONLY", {
+      objectToModifyParameter: "case-syn-001",
+      disputeArisen: true,
+    });
+    assert.ok(codes(disputeFlip).includes("no-licensed-reviewer"));
+
+    const disciplineFlip = runtime.executeAction("modify-legal-support-case", "VALIDATE_ONLY", {
+      objectToModifyParameter: "case-syn-001",
+      chokaiJotai: "taikai-meirei",
+      chokaiKokuchiAt: T0,
+    });
+    assert.ok(codes(disciplineFlip).includes("chokai-kokuchi-shikko-hold"));
+
+    const externalFlip = runtime.executeAction("modify-legal-support-case", "VALIDATE_ONLY", {
+      objectToModifyParameter: "case-syn-001",
+      gaibuKenshoJotai: "timeout",
+    });
+    assert.ok(codes(externalFlip).includes("gaibu-kensho-shippai-hold"));
+
+    const stale = runtime.executeAction("modify-legal-support-case", "VALIDATE_ONLY", {
+      objectToModifyParameter: "case-syn-001",
+      evaluatedAt: "2027-03-02T00:00:00Z",
+      knownGapsSlaMaxNichi: 400,
+    });
+    assert.ok(codes(stale).includes("known-gaps-sendo-sla-choka"));
   });
 
   it("enforces the 6-role romaji ethical walls", () => {
@@ -179,6 +253,7 @@ describe("AWAI-4174 domain guards", () => {
     );
 
     const runtime = createDomainOsdkRuntime();
+    createSyntheticCase(runtime, { serviceMode: "mode/document-assembly", shomeiId: "" });
     const refused = runtime.executeAction("create-rinri-shoheki-kensa", "VALIDATE_ONLY", {
       entityId: "kensa-syn-001",
       caseId: "case-syn-001",
@@ -189,6 +264,18 @@ describe("AWAI-4174 domain guards", () => {
     });
     assert.equal(refused.ok, false);
     assert.ok(codes(refused).includes("dokusen-gyomu-kyokai-ihan"));
+  });
+
+  it("rejects a non-conditional AnkenShomei and a handoff without a registered case", () => {
+    const runtime = createDomainOsdkRuntime();
+    const notConditional = runtime.executeAction("create-anken-shomei", "VALIDATE_ONLY", validShomei({
+      entityId: "shomei-syn-003",
+      mode: "mode/document-assembly",
+    }));
+    assert.ok(codes(notConditional).includes("shomei-conditional-only"));
+
+    const missingCase = runtime.executeAction("create-licensed-lawyer-handoff", "VALIDATE_ONLY", validHandoff());
+    assert.ok(codes(missingCase).includes("case-not-found"));
   });
 
   it("D9 pure validator reports every failure at once", () => {

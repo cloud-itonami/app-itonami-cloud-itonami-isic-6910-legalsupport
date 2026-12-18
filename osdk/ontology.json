@@ -1444,6 +1444,122 @@
                 "active": {}
               }
             },
+            "jurisdiction": {
+              "apiName": "jurisdiction",
+              "displayMetadata": {
+                "displayName": "Jurisdiction",
+                "visibility": "NORMAL"
+              },
+              "indexedForSearch": true,
+              "type": {
+                "type": "string",
+                "string": {
+                  "isLongText": false,
+                  "supportsEfficientLeadingWildcard": false,
+                  "supportsExactMatching": true
+                }
+              },
+              "typeClasses": [
+                {
+                  "kind": "render_hint",
+                  "name": "SELECTABLE"
+                },
+                {
+                  "kind": "render_hint",
+                  "name": "SORTABLE"
+                }
+              ],
+              "status": {
+                "type": "active",
+                "active": {}
+              }
+            },
+            "serviceMode": {
+              "apiName": "serviceMode",
+              "displayMetadata": {
+                "displayName": "ServiceMode",
+                "visibility": "NORMAL"
+              },
+              "indexedForSearch": true,
+              "type": {
+                "type": "string",
+                "string": {
+                  "isLongText": false,
+                  "supportsEfficientLeadingWildcard": false,
+                  "supportsExactMatching": true
+                }
+              },
+              "typeClasses": [
+                {
+                  "kind": "render_hint",
+                  "name": "SELECTABLE"
+                },
+                {
+                  "kind": "render_hint",
+                  "name": "SORTABLE"
+                }
+              ],
+              "status": {
+                "type": "active",
+                "active": {}
+              }
+            },
+            "revenueModelCode": {
+              "apiName": "revenueModelCode",
+              "displayMetadata": {
+                "displayName": "RevenueModelCode",
+                "visibility": "NORMAL"
+              },
+              "indexedForSearch": true,
+              "type": {
+                "type": "string",
+                "string": {
+                  "isLongText": false,
+                  "supportsEfficientLeadingWildcard": false,
+                  "supportsExactMatching": true
+                }
+              },
+              "typeClasses": [
+                {
+                  "kind": "render_hint",
+                  "name": "SELECTABLE"
+                },
+                {
+                  "kind": "render_hint",
+                  "name": "SORTABLE"
+                }
+              ],
+              "status": {
+                "type": "active",
+                "active": {}
+              }
+            },
+            "disputeArisen": {
+              "apiName": "disputeArisen",
+              "displayMetadata": {
+                "displayName": "DisputeArisen",
+                "visibility": "NORMAL"
+              },
+              "indexedForSearch": true,
+              "type": {
+                "type": "boolean",
+                "boolean": {}
+              },
+              "typeClasses": [
+                {
+                  "kind": "render_hint",
+                  "name": "SELECTABLE"
+                },
+                {
+                  "kind": "render_hint",
+                  "name": "SORTABLE"
+                }
+              ],
+              "status": {
+                "type": "active",
+                "active": {}
+              }
+            },
             "yakuwari": {
               "apiName": "yakuwari",
               "displayMetadata": {
@@ -1979,6 +2095,22 @@
                   "closedAt": {
                     "type": "column",
                     "column": "closedAt"
+                  },
+                  "jurisdiction": {
+                    "type": "column",
+                    "column": "jurisdiction"
+                  },
+                  "serviceMode": {
+                    "type": "column",
+                    "column": "serviceMode"
+                  },
+                  "revenueModelCode": {
+                    "type": "column",
+                    "column": "revenueModelCode"
+                  },
+                  "disputeArisen": {
+                    "type": "column",
+                    "column": "disputeArisen"
                   },
                   "yakuwari": {
                     "type": "column",
@@ -2884,6 +3016,32 @@
                 "active": {}
               }
             },
+            "licenseVerified": {
+              "apiName": "licenseVerified",
+              "displayMetadata": {
+                "displayName": "LicenseVerified",
+                "visibility": "NORMAL"
+              },
+              "indexedForSearch": true,
+              "type": {
+                "type": "boolean",
+                "boolean": {}
+              },
+              "typeClasses": [
+                {
+                  "kind": "render_hint",
+                  "name": "SELECTABLE"
+                },
+                {
+                  "kind": "render_hint",
+                  "name": "SORTABLE"
+                }
+              ],
+              "status": {
+                "type": "active",
+                "active": {}
+              }
+            },
             "honninSentakuShoko": {
               "apiName": "honninSentakuShoko",
               "displayMetadata": {
@@ -3497,6 +3655,10 @@
                   "caseId": {
                     "type": "column",
                     "column": "caseId"
+                  },
+                  "licenseVerified": {
+                    "type": "column",
+                    "column": "licenseVerified"
                   },
                   "honninSentakuShoko": {
                     "type": "column",
@@ -7051,6 +7213,22 @@
                         "type": "parameterId",
                         "parameterId": "closedAt"
                       },
+                      "jurisdiction": {
+                        "type": "parameterId",
+                        "parameterId": "jurisdiction"
+                      },
+                      "serviceMode": {
+                        "type": "parameterId",
+                        "parameterId": "serviceMode"
+                      },
+                      "revenueModelCode": {
+                        "type": "parameterId",
+                        "parameterId": "revenueModelCode"
+                      },
+                      "disputeArisen": {
+                        "type": "parameterId",
+                        "parameterId": "disputeArisen"
+                      },
                       "yakuwari": {
                         "type": "parameterId",
                         "parameterId": "yakuwari"
@@ -7323,6 +7501,118 @@
                         "datetime": {
                           "type": "datetime",
                           "datetime": {}
+                        }
+                      },
+                      "required": {
+                        "type": "notRequired",
+                        "notRequired": {}
+                      }
+                    }
+                  },
+                  "conditionalOverrides": []
+                },
+                "jurisdiction": {
+                  "defaultValidation": {
+                    "display": {
+                      "renderHint": {
+                        "type": "textInput",
+                        "textInput": {}
+                      },
+                      "visibility": {
+                        "type": "editable",
+                        "editable": {}
+                      }
+                    },
+                    "validation": {
+                      "allowedValues": {
+                        "type": "text",
+                        "text": {
+                          "type": "text",
+                          "text": {}
+                        }
+                      },
+                      "required": {
+                        "type": "required",
+                        "required": {}
+                      }
+                    }
+                  },
+                  "conditionalOverrides": []
+                },
+                "serviceMode": {
+                  "defaultValidation": {
+                    "display": {
+                      "renderHint": {
+                        "type": "textInput",
+                        "textInput": {}
+                      },
+                      "visibility": {
+                        "type": "editable",
+                        "editable": {}
+                      }
+                    },
+                    "validation": {
+                      "allowedValues": {
+                        "type": "text",
+                        "text": {
+                          "type": "text",
+                          "text": {}
+                        }
+                      },
+                      "required": {
+                        "type": "required",
+                        "required": {}
+                      }
+                    }
+                  },
+                  "conditionalOverrides": []
+                },
+                "revenueModelCode": {
+                  "defaultValidation": {
+                    "display": {
+                      "renderHint": {
+                        "type": "textInput",
+                        "textInput": {}
+                      },
+                      "visibility": {
+                        "type": "editable",
+                        "editable": {}
+                      }
+                    },
+                    "validation": {
+                      "allowedValues": {
+                        "type": "text",
+                        "text": {
+                          "type": "text",
+                          "text": {}
+                        }
+                      },
+                      "required": {
+                        "type": "required",
+                        "required": {}
+                      }
+                    }
+                  },
+                  "conditionalOverrides": []
+                },
+                "disputeArisen": {
+                  "defaultValidation": {
+                    "display": {
+                      "renderHint": {
+                        "type": "checkbox",
+                        "checkbox": {}
+                      },
+                      "visibility": {
+                        "type": "editable",
+                        "editable": {}
+                      }
+                    },
+                    "validation": {
+                      "allowedValues": {
+                        "type": "boolean",
+                        "boolean": {
+                          "type": "boolean",
+                          "boolean": {}
                         }
                       },
                       "required": {
@@ -7873,6 +8163,9 @@
               "caseTitle",
               "caseStatus",
               "documentType",
+              "jurisdiction",
+              "serviceMode",
+              "revenueModelCode",
               "egressPermitted",
               "executionMode",
               "validationDigest",
@@ -7881,6 +8174,7 @@
               "urgencyLevel",
               "openedAt",
               "closedAt",
+              "disputeArisen",
               "yakuwari",
               "shomeiId",
               "evaluatedAt",
@@ -7975,6 +8269,54 @@
                 },
                 "displayMetadata": {
                   "displayName": "ClosedAt",
+                  "description": "",
+                  "typeClasses": []
+                }
+              },
+              "jurisdiction": {
+                "id": "jurisdiction",
+                "type": {
+                  "type": "string",
+                  "string": {}
+                },
+                "displayMetadata": {
+                  "displayName": "Jurisdiction",
+                  "description": "",
+                  "typeClasses": []
+                }
+              },
+              "serviceMode": {
+                "id": "serviceMode",
+                "type": {
+                  "type": "string",
+                  "string": {}
+                },
+                "displayMetadata": {
+                  "displayName": "ServiceMode",
+                  "description": "",
+                  "typeClasses": []
+                }
+              },
+              "revenueModelCode": {
+                "id": "revenueModelCode",
+                "type": {
+                  "type": "string",
+                  "string": {}
+                },
+                "displayMetadata": {
+                  "displayName": "RevenueModelCode",
+                  "description": "",
+                  "typeClasses": []
+                }
+              },
+              "disputeArisen": {
+                "id": "disputeArisen",
+                "type": {
+                  "type": "boolean",
+                  "boolean": {}
+                },
+                "displayMetadata": {
+                  "displayName": "DisputeArisen",
                   "description": "",
                   "typeClasses": []
                 }
@@ -9086,6 +9428,10 @@
                         "type": "parameterId",
                         "parameterId": "caseId"
                       },
+                      "licenseVerified": {
+                        "type": "parameterId",
+                        "parameterId": "licenseVerified"
+                      },
                       "honninSentakuShoko": {
                         "type": "parameterId",
                         "parameterId": "honninSentakuShoko"
@@ -9370,6 +9716,34 @@
                         "text": {
                           "type": "text",
                           "text": {}
+                        }
+                      },
+                      "required": {
+                        "type": "required",
+                        "required": {}
+                      }
+                    }
+                  },
+                  "conditionalOverrides": []
+                },
+                "licenseVerified": {
+                  "defaultValidation": {
+                    "display": {
+                      "renderHint": {
+                        "type": "checkbox",
+                        "checkbox": {}
+                      },
+                      "visibility": {
+                        "type": "editable",
+                        "editable": {}
+                      }
+                    },
+                    "validation": {
+                      "allowedValues": {
+                        "type": "boolean",
+                        "boolean": {
+                          "type": "boolean",
+                          "boolean": {}
                         }
                       },
                       "required": {
@@ -10005,6 +10379,7 @@
               "referralFeeCharged",
               "lawyerLicenseId",
               "caseId",
+              "licenseVerified",
               "honninSentakuShoko",
               "kohoSuisenNashi",
               "mukakoSoshin",
@@ -10109,6 +10484,18 @@
                 },
                 "displayMetadata": {
                   "displayName": "CaseId",
+                  "description": "",
+                  "typeClasses": []
+                }
+              },
+              "licenseVerified": {
+                "id": "licenseVerified",
+                "type": {
+                  "type": "boolean",
+                  "boolean": {}
+                },
+                "displayMetadata": {
+                  "displayName": "LicenseVerified",
                   "description": "",
                   "typeClasses": []
                 }
@@ -11179,14 +11566,10 @@
             "logic": {
               "rules": [
                 {
-                  "type": "addObjectRule",
-                  "addObjectRule": {
-                    "objectTypeId": "LegalSupportCase",
+                  "type": "modifyObjectRule",
+                  "modifyObjectRule": {
+                    "objectToModify": "objectToModifyParameter",
                     "propertyValues": {
-                      "entityId": {
-                        "type": "parameterId",
-                        "parameterId": "entityId"
-                      },
                       "caseTitle": {
                         "type": "parameterId",
                         "parameterId": "caseTitle"
@@ -11210,6 +11593,22 @@
                       "closedAt": {
                         "type": "parameterId",
                         "parameterId": "closedAt"
+                      },
+                      "jurisdiction": {
+                        "type": "parameterId",
+                        "parameterId": "jurisdiction"
+                      },
+                      "serviceMode": {
+                        "type": "parameterId",
+                        "parameterId": "serviceMode"
+                      },
+                      "revenueModelCode": {
+                        "type": "parameterId",
+                        "parameterId": "revenueModelCode"
+                      },
+                      "disputeArisen": {
+                        "type": "parameterId",
+                        "parameterId": "disputeArisen"
                       },
                       "yakuwari": {
                         "type": "parameterId",
@@ -11297,12 +11696,12 @@
                 }
               },
               "parameterValidations": {
-                "entityId": {
+                "objectToModifyParameter": {
                   "defaultValidation": {
                     "display": {
                       "renderHint": {
-                        "type": "textInput",
-                        "textInput": {}
+                        "type": "dropdown",
+                        "dropdown": {}
                       },
                       "visibility": {
                         "type": "editable",
@@ -11311,10 +11710,10 @@
                     },
                     "validation": {
                       "allowedValues": {
-                        "type": "text",
-                        "text": {
-                          "type": "text",
-                          "text": {}
+                        "type": "objectQuery",
+                        "objectQuery": {
+                          "type": "objectQuery",
+                          "objectQuery": {}
                         }
                       },
                       "required": {
@@ -11335,6 +11734,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "caseTitle"
+                        }
                       }
                     },
                     "validation": {
@@ -11346,8 +11752,8 @@
                         }
                       },
                       "required": {
-                        "type": "required",
-                        "required": {}
+                        "type": "notRequired",
+                        "notRequired": {}
                       }
                     }
                   },
@@ -11363,6 +11769,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "caseStatus"
+                        }
                       }
                     },
                     "validation": {
@@ -11374,8 +11787,8 @@
                         }
                       },
                       "required": {
-                        "type": "required",
-                        "required": {}
+                        "type": "notRequired",
+                        "notRequired": {}
                       }
                     }
                   },
@@ -11391,6 +11804,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "documentType"
+                        }
                       }
                     },
                     "validation": {
@@ -11402,8 +11822,8 @@
                         }
                       },
                       "required": {
-                        "type": "required",
-                        "required": {}
+                        "type": "notRequired",
+                        "notRequired": {}
                       }
                     }
                   },
@@ -11419,6 +11839,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "urgencyLevel"
+                        }
                       }
                     },
                     "validation": {
@@ -11447,6 +11874,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "openedAt"
+                        }
                       }
                     },
                     "validation": {
@@ -11475,6 +11909,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "closedAt"
+                        }
                       }
                     },
                     "validation": {
@@ -11483,6 +11924,146 @@
                         "datetime": {
                           "type": "datetime",
                           "datetime": {}
+                        }
+                      },
+                      "required": {
+                        "type": "notRequired",
+                        "notRequired": {}
+                      }
+                    }
+                  },
+                  "conditionalOverrides": []
+                },
+                "jurisdiction": {
+                  "defaultValidation": {
+                    "display": {
+                      "renderHint": {
+                        "type": "textInput",
+                        "textInput": {}
+                      },
+                      "visibility": {
+                        "type": "editable",
+                        "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "jurisdiction"
+                        }
+                      }
+                    },
+                    "validation": {
+                      "allowedValues": {
+                        "type": "text",
+                        "text": {
+                          "type": "text",
+                          "text": {}
+                        }
+                      },
+                      "required": {
+                        "type": "notRequired",
+                        "notRequired": {}
+                      }
+                    }
+                  },
+                  "conditionalOverrides": []
+                },
+                "serviceMode": {
+                  "defaultValidation": {
+                    "display": {
+                      "renderHint": {
+                        "type": "textInput",
+                        "textInput": {}
+                      },
+                      "visibility": {
+                        "type": "editable",
+                        "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "serviceMode"
+                        }
+                      }
+                    },
+                    "validation": {
+                      "allowedValues": {
+                        "type": "text",
+                        "text": {
+                          "type": "text",
+                          "text": {}
+                        }
+                      },
+                      "required": {
+                        "type": "notRequired",
+                        "notRequired": {}
+                      }
+                    }
+                  },
+                  "conditionalOverrides": []
+                },
+                "revenueModelCode": {
+                  "defaultValidation": {
+                    "display": {
+                      "renderHint": {
+                        "type": "textInput",
+                        "textInput": {}
+                      },
+                      "visibility": {
+                        "type": "editable",
+                        "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "revenueModelCode"
+                        }
+                      }
+                    },
+                    "validation": {
+                      "allowedValues": {
+                        "type": "text",
+                        "text": {
+                          "type": "text",
+                          "text": {}
+                        }
+                      },
+                      "required": {
+                        "type": "notRequired",
+                        "notRequired": {}
+                      }
+                    }
+                  },
+                  "conditionalOverrides": []
+                },
+                "disputeArisen": {
+                  "defaultValidation": {
+                    "display": {
+                      "renderHint": {
+                        "type": "checkbox",
+                        "checkbox": {}
+                      },
+                      "visibility": {
+                        "type": "editable",
+                        "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "disputeArisen"
+                        }
+                      }
+                    },
+                    "validation": {
+                      "allowedValues": {
+                        "type": "boolean",
+                        "boolean": {
+                          "type": "boolean",
+                          "boolean": {}
                         }
                       },
                       "required": {
@@ -11503,6 +12084,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "yakuwari"
+                        }
                       }
                     },
                     "validation": {
@@ -11531,6 +12119,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "shomeiId"
+                        }
                       }
                     },
                     "validation": {
@@ -11559,6 +12154,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "evaluatedAt"
+                        }
                       }
                     },
                     "validation": {
@@ -11587,6 +12189,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "chokaiJotai"
+                        }
                       }
                     },
                     "validation": {
@@ -11615,6 +12224,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "chokaiKokuchiAt"
+                        }
                       }
                     },
                     "validation": {
@@ -11643,6 +12259,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "gaibuKenshoJotai"
+                        }
                       }
                     },
                     "validation": {
@@ -11671,6 +12294,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "knownGapsSlaMaxNichi"
+                        }
                       }
                     },
                     "validation": {
@@ -11699,6 +12329,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "repositoryAnchorId"
+                        }
                       }
                     },
                     "validation": {
@@ -11727,6 +12364,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "canonicalTargetId"
+                        }
                       }
                     },
                     "validation": {
@@ -11755,6 +12399,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "ontologyVerificationState"
+                        }
                       }
                     },
                     "validation": {
@@ -11783,6 +12434,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "validationDigest"
+                        }
                       }
                     },
                     "validation": {
@@ -11794,8 +12452,8 @@
                         }
                       },
                       "required": {
-                        "type": "required",
-                        "required": {}
+                        "type": "notRequired",
+                        "notRequired": {}
                       }
                     }
                   },
@@ -11811,39 +12469,26 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "executionMode"
+                        }
                       }
                     },
                     "validation": {
                       "allowedValues": {
-                        "type": "oneOf",
-                        "oneOf": {
-                          "type": "oneOf",
-                          "oneOf": {
-                            "labelledValues": [
-                              {
-                                "label": "VALIDATE_ONLY",
-                                "value": {
-                                  "type": "string",
-                                  "string": "VALIDATE_ONLY"
-                                }
-                              },
-                              {
-                                "label": "VALIDATE_AND_EXECUTE",
-                                "value": {
-                                  "type": "string",
-                                  "string": "VALIDATE_AND_EXECUTE"
-                                }
-                              }
-                            ],
-                            "otherValueAllowed": {
-                              "allowed": false
-                            }
-                          }
+                        "type": "text",
+                        "text": {
+                          "type": "text",
+                          "text": {}
                         }
                       },
                       "required": {
-                        "type": "required",
-                        "required": {}
+                        "type": "notRequired",
+                        "notRequired": {}
                       }
                     }
                   },
@@ -11859,6 +12504,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "egressPermitted"
+                        }
                       }
                     },
                     "validation": {
@@ -11870,8 +12522,8 @@
                         }
                       },
                       "required": {
-                        "type": "required",
-                        "required": {}
+                        "type": "notRequired",
+                        "notRequired": {}
                       }
                     }
                   },
@@ -11887,53 +12539,26 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "governanceStatus"
+                        }
                       }
                     },
                     "validation": {
                       "allowedValues": {
-                        "type": "oneOf",
-                        "oneOf": {
-                          "type": "oneOf",
-                          "oneOf": {
-                            "labelledValues": [
-                              {
-                                "label": "admitted",
-                                "value": {
-                                  "type": "string",
-                                  "string": "admitted"
-                                }
-                              },
-                              {
-                                "label": "passed",
-                                "value": {
-                                  "type": "string",
-                                  "string": "passed"
-                                }
-                              },
-                              {
-                                "label": "recorded",
-                                "value": {
-                                  "type": "string",
-                                  "string": "recorded"
-                                }
-                              },
-                              {
-                                "label": "blocked",
-                                "value": {
-                                  "type": "string",
-                                  "string": "blocked"
-                                }
-                              }
-                            ],
-                            "otherValueAllowed": {
-                              "allowed": false
-                            }
-                          }
+                        "type": "text",
+                        "text": {
+                          "type": "text",
+                          "text": {}
                         }
                       },
                       "required": {
-                        "type": "required",
-                        "required": {}
+                        "type": "notRequired",
+                        "notRequired": {}
                       }
                     }
                   },
@@ -11949,6 +12574,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "createdAt"
+                        }
                       }
                     },
                     "validation": {
@@ -11960,8 +12592,8 @@
                         }
                       },
                       "required": {
-                        "type": "required",
-                        "required": {}
+                        "type": "notRequired",
+                        "notRequired": {}
                       }
                     }
                   },
@@ -11977,6 +12609,13 @@
                       "visibility": {
                         "type": "editable",
                         "editable": {}
+                      },
+                      "prefill": {
+                        "type": "objectParameterPropertyValue",
+                        "objectParameterPropertyValue": {
+                          "parameterId": "objectToModifyParameter",
+                          "propertyTypeId": "updatedAt"
+                        }
                       }
                     },
                     "validation": {
@@ -12029,18 +12668,17 @@
               "applyingMessage": []
             },
             "parameterOrdering": [
-              "entityId",
+              "objectToModifyParameter",
               "caseTitle",
               "caseStatus",
               "documentType",
-              "egressPermitted",
-              "executionMode",
-              "validationDigest",
-              "governanceStatus",
-              "createdAt",
               "urgencyLevel",
               "openedAt",
               "closedAt",
+              "jurisdiction",
+              "serviceMode",
+              "revenueModelCode",
+              "disputeArisen",
               "yakuwari",
               "shomeiId",
               "evaluatedAt",
@@ -12051,18 +12689,25 @@
               "repositoryAnchorId",
               "canonicalTargetId",
               "ontologyVerificationState",
+              "validationDigest",
+              "executionMode",
+              "egressPermitted",
+              "governanceStatus",
+              "createdAt",
               "updatedAt"
             ],
             "formContentOrdering": [],
             "parameters": {
-              "entityId": {
-                "id": "entityId",
+              "objectToModifyParameter": {
+                "id": "objectToModifyParameter",
                 "type": {
-                  "type": "string",
-                  "string": {}
+                  "type": "objectReference",
+                  "objectReference": {
+                    "objectTypeId": "LegalSupportCase"
+                  }
                 },
                 "displayMetadata": {
-                  "displayName": "EntityId",
+                  "displayName": "Modify object",
                   "description": "",
                   "typeClasses": []
                 }
@@ -12135,6 +12780,54 @@
                 },
                 "displayMetadata": {
                   "displayName": "ClosedAt",
+                  "description": "",
+                  "typeClasses": []
+                }
+              },
+              "jurisdiction": {
+                "id": "jurisdiction",
+                "type": {
+                  "type": "string",
+                  "string": {}
+                },
+                "displayMetadata": {
+                  "displayName": "Jurisdiction",
+                  "description": "",
+                  "typeClasses": []
+                }
+              },
+              "serviceMode": {
+                "id": "serviceMode",
+                "type": {
+                  "type": "string",
+                  "string": {}
+                },
+                "displayMetadata": {
+                  "displayName": "ServiceMode",
+                  "description": "",
+                  "typeClasses": []
+                }
+              },
+              "revenueModelCode": {
+                "id": "revenueModelCode",
+                "type": {
+                  "type": "string",
+                  "string": {}
+                },
+                "displayMetadata": {
+                  "displayName": "RevenueModelCode",
+                  "description": "",
+                  "typeClasses": []
+                }
+              },
+              "disputeArisen": {
+                "id": "disputeArisen",
+                "type": {
+                  "type": "boolean",
+                  "boolean": {}
+                },
+                "displayMetadata": {
+                  "displayName": "DisputeArisen",
                   "description": "",
                   "typeClasses": []
                 }
@@ -14181,11 +14874,6 @@
               "caseId",
               "yakuwari",
               "recordedAt",
-              "egressPermitted",
-              "executionMode",
-              "validationDigest",
-              "governanceStatus",
-              "createdAt",
               "taishoYakuwari",
               "kenmuYakuwari",
               "dokusenKoi",
@@ -14196,6 +14884,11 @@
               "aitegataKanyo",
               "kakuriTaisho",
               "eachOperationDoi",
+              "egressPermitted",
+              "executionMode",
+              "validationDigest",
+              "governanceStatus",
+              "createdAt",
               "repositoryAnchorId",
               "canonicalTargetId",
               "ontologyVerificationState",

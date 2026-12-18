@@ -34,6 +34,7 @@ export namespace LicensedLawyerHandoff {
     | 'honninSentakuShoko'
     | 'kohoSuisenNashi'
     | 'lawyerLicenseId'
+    | 'licenseVerified'
     | 'mukakoSoshin'
     | 'o9JimushoNaiGentei'
     | 'ontologyVerificationState'
@@ -151,6 +152,12 @@ export namespace LicensedLawyerHandoff {
      *   display name: 'LawyerLicenseId'
      */
     readonly lawyerLicenseId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LicenseVerified'
+     */
+    readonly licenseVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -358,6 +365,12 @@ export interface LicensedLawyerHandoff extends $ObjectTypeDefinition {
        *   display name: 'LawyerLicenseId'
        */
       lawyerLicenseId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LicenseVerified'
+       */
+      licenseVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

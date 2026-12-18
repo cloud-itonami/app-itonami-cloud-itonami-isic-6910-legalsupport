@@ -28,6 +28,7 @@ export namespace LegalSupportCase {
     | 'chokaiKokuchiAt'
     | 'closedAt'
     | 'createdAt'
+    | 'disputeArisen'
     | 'documentType'
     | 'egressPermitted'
     | 'entityId'
@@ -35,10 +36,13 @@ export namespace LegalSupportCase {
     | 'executionMode'
     | 'gaibuKenshoJotai'
     | 'governanceStatus'
+    | 'jurisdiction'
     | 'knownGapsSlaMaxNichi'
     | 'ontologyVerificationState'
     | 'openedAt'
     | 'repositoryAnchorId'
+    | 'revenueModelCode'
+    | 'serviceMode'
     | 'shomeiId'
     | 'updatedAt'
     | 'urgencyLevel'
@@ -99,6 +103,12 @@ export namespace LegalSupportCase {
     /**
      *   property status: active
      *
+     *   display name: 'DisputeArisen'
+     */
+    readonly disputeArisen: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'DocumentType'
      */
     readonly documentType: $PropType['string'] | undefined;
@@ -141,6 +151,12 @@ export namespace LegalSupportCase {
     /**
      *   property status: active
      *
+     *   display name: 'Jurisdiction'
+     */
+    readonly jurisdiction: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'KnownGapsSlaMaxNichi'
      */
     readonly knownGapsSlaMaxNichi: $PropType['integer'] | undefined;
@@ -162,6 +178,18 @@ export namespace LegalSupportCase {
      *   display name: 'RepositoryAnchorId'
      */
     readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RevenueModelCode'
+     */
+    readonly revenueModelCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ServiceMode'
+     */
+    readonly serviceMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -292,6 +320,12 @@ export interface LegalSupportCase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DisputeArisen'
+       */
+      disputeArisen: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'DocumentType'
        */
       documentType: $PropertyDef<'string', 'nullable', 'single'>;
@@ -334,6 +368,12 @@ export interface LegalSupportCase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'Jurisdiction'
+       */
+      jurisdiction: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'KnownGapsSlaMaxNichi'
        */
       knownGapsSlaMaxNichi: $PropertyDef<'integer', 'nullable', 'single'>;
@@ -355,6 +395,18 @@ export interface LegalSupportCase extends $ObjectTypeDefinition {
        *   display name: 'RepositoryAnchorId'
        */
       repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RevenueModelCode'
+       */
+      revenueModelCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ServiceMode'
+       */
+      serviceMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

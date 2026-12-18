@@ -113,6 +113,12 @@ export namespace createLicensedLawyerHandoff {
       nullable: false;
       type: 'string';
     };
+    licenseVerified: {
+      displayName: 'LicenseVerified';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
     mukakoSoshin: {
       displayName: 'MukakoSoshin';
       multiplicity: false;
@@ -207,6 +213,8 @@ export namespace createLicensedLawyerHandoff {
 
     readonly lawyerLicenseId: ActionParam.PrimitiveType<'string'>;
 
+    readonly licenseVerified: ActionParam.PrimitiveType<'boolean'>;
+
     readonly mukakoSoshin: ActionParam.PrimitiveType<'boolean'>;
 
     readonly o9JimushoNaiGentei: ActionParam.PrimitiveType<'boolean'>;
@@ -267,6 +275,7 @@ export namespace createLicensedLawyerHandoff {
  * @param {ActionParam.PrimitiveType<"string">} honninSentakuShoko
  * @param {ActionParam.PrimitiveType<"boolean">} kohoSuisenNashi
  * @param {ActionParam.PrimitiveType<"string">} lawyerLicenseId
+ * @param {ActionParam.PrimitiveType<"boolean">} licenseVerified
  * @param {ActionParam.PrimitiveType<"boolean">} mukakoSoshin
  * @param {ActionParam.PrimitiveType<"boolean">} o9JimushoNaiGentei
  * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]

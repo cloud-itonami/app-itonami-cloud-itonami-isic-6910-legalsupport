@@ -4,6 +4,7 @@ import {
   OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
+  defineModifyObjectAction,
   defineObject,
   importOntologyEntity,
   importSharedPropertyType,
@@ -198,6 +199,10 @@ export const objLegalSupportCase = defineObject({
     closedAt: ts(),
     // AWAI-4174: 6-role romaji yakuwari, matter-bound AnkenShomei ref (B10-6910-N01),
     // S42.9.27 disciplinary hold (N03), 004 external verification fail-closed, 005 freshness SLA.
+    jurisdiction: str(),
+    serviceMode: str(),
+    revenueModelCode: str(),
+    disputeArisen: bool(),
     yakuwari: str(),
     shomeiId: str(),
     evaluatedAt: ts(),
@@ -263,6 +268,7 @@ export const objLicensedLawyerHandoff = defineObject({
     // AWAI-4174 / B10-6910-001 (D9): user-selected lawyer evidence, no candidate ranking,
     // unmodified transmission, explicit consent, JPN O9 firm-internal boundary, S42.9.27 hold, 004 fail-closed.
     caseId: str(),
+    licenseVerified: bool(),
     honninSentakuShoko: str(),
     kohoSuisenNashi: bool(),
     mukakoSoshin: bool(),
@@ -617,6 +623,9 @@ export const actionCreateLegalSupportCase = defineCreateObjectAction({
     caseTitle: reqStr(),
     caseStatus: reqStr(),
     documentType: reqStr(),
+    jurisdiction: reqStr(),
+    serviceMode: reqStr(),
+    revenueModelCode: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -656,6 +665,7 @@ export const actionCreateLicensedLawyerHandoff = defineCreateObjectAction({
     referralFeeCharged: reqBool(),
     lawyerLicenseId: reqStr(),
     caseId: reqStr(),
+    licenseVerified: reqBool(),
     honninSentakuShoko: reqStr(),
     kohoSuisenNashi: reqBool(),
     mukakoSoshin: reqBool(),
@@ -692,23 +702,12 @@ export const actionRecordGovernorDecisionReceipt = defineCreateObjectAction({
   },
 });
 
-export const actionModifyLegalSupportCase = defineCreateObjectAction({
+export const actionModifyLegalSupportCase = defineModifyObjectAction({
   objectType: objLegalSupportCase,
   apiName: "modify-legal-support-case",
   displayName: "Modify Legal Support Case",
   description: "Update case status, urgency, or governor override flag on an existing case.",
   status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    caseTitle: reqStr(),
-    caseStatus: reqStr(),
-    documentType: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
 });
 
 export const actionCreateAnkenShomei = defineCreateObjectAction({
@@ -744,6 +743,16 @@ export const actionCreateRinriShohekiKensa = defineCreateObjectAction({
     caseId: reqStr(),
     yakuwari: reqChoice(["bengo-soudan", "bengo-bengoshi", "horitsu-jimusho", "saiban", "kensatsu", "gyosei-tetsuzuki"]),
     recordedAt: reqTs(),
+    taishoYakuwari: { customParameterType: "string" as const, required: false },
+    kenmuYakuwari: { customParameterType: "string" as const, required: false },
+    dokusenKoi: { customParameterType: "string" as const, required: false },
+    serviceMode: { customParameterType: "string" as const, required: false },
+    disputeArisen: { customParameterType: "boolean" as const, required: false },
+    jimushoId: { customParameterType: "string" as const, required: false },
+    taishoJimushoId: { customParameterType: "string" as const, required: false },
+    aitegataKanyo: { customParameterType: "boolean" as const, required: false },
+    kakuriTaisho: { customParameterType: "boolean" as const, required: false },
+    eachOperationDoi: { customParameterType: "boolean" as const, required: false },
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
