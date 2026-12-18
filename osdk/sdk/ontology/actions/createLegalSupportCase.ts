@@ -29,6 +29,18 @@ export namespace createLegalSupportCase {
       nullable: false;
       type: 'string';
     };
+    chokaiJotai: {
+      displayName: 'ChokaiJotai';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    chokaiKokuchiAt: {
+      displayName: 'ChokaiKokuchiAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     closedAt: {
       displayName: 'ClosedAt';
       multiplicity: false;
@@ -40,6 +52,12 @@ export namespace createLegalSupportCase {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    disputeArisen: {
+      displayName: 'DisputeArisen';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     documentType: {
       displayName: 'DocumentType';
@@ -59,10 +77,22 @@ export namespace createLegalSupportCase {
       nullable: false;
       type: 'string';
     };
+    evaluatedAt: {
+      displayName: 'EvaluatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    gaibuKenshoJotai: {
+      displayName: 'GaibuKenshoJotai';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     governanceStatus: {
@@ -70,6 +100,18 @@ export namespace createLegalSupportCase {
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    jurisdiction: {
+      displayName: 'Jurisdiction';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    knownGapsSlaMaxNichi: {
+      displayName: 'KnownGapsSlaMaxNichi';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     ontologyVerificationState: {
       displayName: 'OntologyVerificationState';
@@ -85,6 +127,24 @@ export namespace createLegalSupportCase {
     };
     repositoryAnchorId: {
       displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revenueModelCode: {
+      displayName: 'RevenueModelCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    serviceMode: {
+      displayName: 'ServiceMode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    shomeiId: {
+      displayName: 'ShomeiId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -107,6 +167,12 @@ export namespace createLegalSupportCase {
       nullable: false;
       type: 'string';
     };
+    yakuwari: {
+      displayName: 'Yakuwari';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
   };
 
   /**
@@ -119,9 +185,15 @@ export namespace createLegalSupportCase {
 
     readonly caseTitle: ActionParam.PrimitiveType<'string'>;
 
+    readonly chokaiJotai?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly chokaiKokuchiAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly closedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly disputeArisen?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly documentType: ActionParam.PrimitiveType<'string'>;
 
@@ -129,9 +201,17 @@ export namespace createLegalSupportCase {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly evaluatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly gaibuKenshoJotai?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly jurisdiction: ActionParam.PrimitiveType<'string'>;
+
+    readonly knownGapsSlaMaxNichi?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -139,11 +219,19 @@ export namespace createLegalSupportCase {
 
     readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
+    readonly revenueModelCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly serviceMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly shomeiId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly urgencyLevel?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly yakuwari?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
@@ -173,19 +261,30 @@ export namespace createLegalSupportCase {
  * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} caseStatus
  * @param {ActionParam.PrimitiveType<"string">} caseTitle
+ * @param {ActionParam.PrimitiveType<"string">} [chokaiJotai]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [chokaiKokuchiAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [closedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"boolean">} [disputeArisen]
  * @param {ActionParam.PrimitiveType<"string">} documentType
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [evaluatedAt]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} [gaibuKenshoJotai]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} jurisdiction
+ * @param {ActionParam.PrimitiveType<"integer">} [knownGapsSlaMaxNichi]
  * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [openedAt]
  * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} revenueModelCode
+ * @param {ActionParam.PrimitiveType<"string">} serviceMode
+ * @param {ActionParam.PrimitiveType<"string">} [shomeiId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"integer">} [urgencyLevel]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [yakuwari]
  */
 export interface createLegalSupportCase extends ActionDefinition<createLegalSupportCase.Signatures> {
   __DefinitionMetadata?: {

@@ -1,3 +1,4 @@
+export { AnkenShomei } from './objects/AnkenShomei.js';
 export { DocumentAssemblyDraft } from './objects/DocumentAssemblyDraft.js';
 export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
 export { GovernorDecisionReceipt } from './objects/GovernorDecisionReceipt.js';
@@ -6,3 +7,4 @@ export { LegalJurisdiction } from './objects/LegalJurisdiction.js';
 export { LegalSupportCase } from './objects/LegalSupportCase.js';
 export { LicensedLawyerHandoff } from './objects/LicensedLawyerHandoff.js';
 export { SekaiShushuDomain } from './objects/SekaiShushuDomain.js';
+export { RinriShohekiKensa } from './objects/RinriShohekiKensa.js';

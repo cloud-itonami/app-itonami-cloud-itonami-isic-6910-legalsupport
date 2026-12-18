@@ -1,8 +1,10 @@
 export {
+  createAnkenShomei,
   createDocumentAssemblyDraft,
   createJurisdictionRule,
   createLegalSupportCase,
   createLicensedLawyerHandoff,
+  createRinriShohekiKensa,
   modifyLegalSupportCase,
   recordGovernorDecisionReceipt,
 } from './ontology/actions.js';
@@ -12,6 +14,7 @@ export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
+  AnkenShomei,
   DocumentAssemblyDraft,
   RepositoryAnchor,
   GovernorDecisionReceipt,
@@ -20,6 +23,7 @@ export {
   LegalSupportCase,
   LicensedLawyerHandoff,
   SekaiShushuDomain,
+  RinriShohekiKensa,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

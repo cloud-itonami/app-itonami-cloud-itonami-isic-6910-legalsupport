@@ -23,6 +23,24 @@ export namespace createLicensedLawyerHandoff {
       nullable: true;
       type: 'string';
     };
+    caseId: {
+      displayName: 'CaseId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    chokaiJotai: {
+      displayName: 'ChokaiJotai';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    chokaiKokuchiAt: {
+      displayName: 'ChokaiKokuchiAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,8 +59,20 @@ export namespace createLicensedLawyerHandoff {
       nullable: false;
       type: 'string';
     };
+    evaluatedAt: {
+      displayName: 'EvaluatedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    gaibuKenshoJotai: {
+      displayName: 'GaibuKenshoJotai';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -65,11 +95,41 @@ export namespace createLicensedLawyerHandoff {
       nullable: false;
       type: 'timestamp';
     };
+    honninSentakuShoko: {
+      displayName: 'HonninSentakuShoko';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    kohoSuisenNashi: {
+      displayName: 'KohoSuisenNashi';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
     lawyerLicenseId: {
       displayName: 'LawyerLicenseId';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    licenseVerified: {
+      displayName: 'LicenseVerified';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    mukakoSoshin: {
+      displayName: 'MukakoSoshin';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    o9JimushoNaiGentei: {
+      displayName: 'O9JimushoNaiGentei';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
     };
     ontologyVerificationState: {
       displayName: 'OntologyVerificationState';
@@ -89,11 +149,23 @@ export namespace createLicensedLawyerHandoff {
       nullable: true;
       type: 'string';
     };
+    targetJurisdiction: {
+      displayName: 'TargetJurisdiction';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    userConsentRecorded: {
+      displayName: 'UserConsentRecorded';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
     };
     validationDigest: {
       displayName: 'ValidationDigest';
@@ -111,13 +183,23 @@ export namespace createLicensedLawyerHandoff {
 
     readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
+    readonly caseId: ActionParam.PrimitiveType<'string'>;
+
+    readonly chokaiJotai: ActionParam.PrimitiveType<'string'>;
+
+    readonly chokaiKokuchiAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly evaluatedAt: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly gaibuKenshoJotai: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
@@ -125,7 +207,17 @@ export namespace createLicensedLawyerHandoff {
 
     readonly handoffTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly honninSentakuShoko: ActionParam.PrimitiveType<'string'>;
+
+    readonly kohoSuisenNashi: ActionParam.PrimitiveType<'boolean'>;
+
     readonly lawyerLicenseId: ActionParam.PrimitiveType<'string'>;
+
+    readonly licenseVerified: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly mukakoSoshin: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly o9JimushoNaiGentei: ActionParam.PrimitiveType<'boolean'>;
 
     readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -133,7 +225,11 @@ export namespace createLicensedLawyerHandoff {
 
     readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
+    readonly targetJurisdiction: ActionParam.PrimitiveType<'string'>;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly userConsentRecorded: ActionParam.PrimitiveType<'boolean'>;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -164,18 +260,30 @@ export namespace createLicensedLawyerHandoff {
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"boolean">} [acknowledged]
  * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} caseId
+ * @param {ActionParam.PrimitiveType<"string">} chokaiJotai
+ * @param {ActionParam.PrimitiveType<"timestamp">} [chokaiKokuchiAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"timestamp">} evaluatedAt
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} gaibuKenshoJotai
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} [handoffReason]
  * @param {ActionParam.PrimitiveType<"timestamp">} handoffTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} honninSentakuShoko
+ * @param {ActionParam.PrimitiveType<"boolean">} kohoSuisenNashi
  * @param {ActionParam.PrimitiveType<"string">} lawyerLicenseId
+ * @param {ActionParam.PrimitiveType<"boolean">} licenseVerified
+ * @param {ActionParam.PrimitiveType<"boolean">} mukakoSoshin
+ * @param {ActionParam.PrimitiveType<"boolean">} o9JimushoNaiGentei
  * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"boolean">} referralFeeCharged
  * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} targetJurisdiction
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} userConsentRecorded
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface createLicensedLawyerHandoff extends ActionDefinition<createLicensedLawyerHandoff.Signatures> {

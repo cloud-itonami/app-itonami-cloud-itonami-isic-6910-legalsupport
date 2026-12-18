@@ -35,9 +35,9 @@
     (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
     (:verification-state :hypothesis)
     (:primary-key :isic-6910-legalsupport/entityId)
-    (:required [:isic-6910-legalsupport/entityId :isic-6910-legalsupport/caseTitle :isic-6910-legalsupport/caseStatus :isic-6910-legalsupport/documentType :isic-6910-legalsupport/urgencyLevel :isic-6910-legalsupport/openedAt :isic-6910-legalsupport/closedAt])
-    (:invariant "Every GovernorDecisionReceipt must carry a non-null auditHash; decisions without cryptographic integrity verification are inadmissible.")
-    (:meaning "Audit Ledger"))
+    (:required [:isic-6910-legalsupport/entityId :isic-6910-legalsupport/caseTitle :isic-6910-legalsupport/caseStatus :isic-6910-legalsupport/documentType :isic-6910-legalsupport/urgencyLevel :isic-6910-legalsupport/openedAt :isic-6910-legalsupport/closedAt :isic-6910-legalsupport/jurisdiction :isic-6910-legalsupport/serviceMode :isic-6910-legalsupport/revenueModelCode :isic-6910-legalsupport/disputeArisen :isic-6910-legalsupport/yakuwari :isic-6910-legalsupport/shomeiId :isic-6910-legalsupport/evaluatedAt :isic-6910-legalsupport/chokaiJotai :isic-6910-legalsupport/chokaiKokuchiAt :isic-6910-legalsupport/gaibuKenshoJotai :isic-6910-legalsupport/knownGapsSlaMaxNichi])
+    (:invariant "AWAI-4174: case intake and every mid-matter modification re-evaluate catalog admissibility, matter-bound/expiry-bound attestations, S42.9.27 discipline hold, 004 external verification, 005 freshness SLA, and the six-role ethical walls fail-closed.")
+    (:meaning "Governed Legal Support Case"))
 
   (class :isic-6910-legalsupport/DocumentAssemblyDraft
     (:extends [:kotoba/Resource])
@@ -53,9 +53,9 @@
     (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
     (:verification-state :hypothesis)
     (:primary-key :isic-6910-legalsupport/entityId)
-    (:required [:isic-6910-legalsupport/entityId :isic-6910-legalsupport/handoffTimestamp :isic-6910-legalsupport/referralFeeCharged :isic-6910-legalsupport/lawyerLicenseId :isic-6910-legalsupport/handoffReason :isic-6910-legalsupport/acknowledged])
-    (:invariant "LegalSupportCase.caseStatus transitions must follow intake→in-progress→(handoff|closed) with no backward transitions; closedAt must be null")
-    (:meaning "State Machine"))
+    (:required [:isic-6910-legalsupport/entityId :isic-6910-legalsupport/handoffTimestamp :isic-6910-legalsupport/referralFeeCharged :isic-6910-legalsupport/lawyerLicenseId :isic-6910-legalsupport/handoffReason :isic-6910-legalsupport/acknowledged :isic-6910-legalsupport/licenseVerified :isic-6910-legalsupport/caseId :isic-6910-legalsupport/honninSentakuShoko :isic-6910-legalsupport/kohoSuisenNashi :isic-6910-legalsupport/mukakoSoshin :isic-6910-legalsupport/userConsentRecorded :isic-6910-legalsupport/targetJurisdiction :isic-6910-legalsupport/o9JimushoNaiGentei :isic-6910-legalsupport/chokaiJotai :isic-6910-legalsupport/chokaiKokuchiAt :isic-6910-legalsupport/gaibuKenshoJotai :isic-6910-legalsupport/evaluatedAt])
+    (:invariant "B10-6910-001 (D9): user-selected lawyer evidence, no ranking, unmodified transmission, per-operation consent, zero referral fee, same-jurisdiction licence, JPN O9 firm-internal boundary, S42.9.27 hold, and 004 external verification fail closed.")
+    (:meaning "Licensed Lawyer Handoff"))
 
   (class :isic-6910-legalsupport/GovernorDecisionReceipt
     (:extends [:kotoba/Resource])
@@ -65,6 +65,24 @@
     (:required [:isic-6910-legalsupport/entityId :isic-6910-legalsupport/decisionTimestamp :isic-6910-legalsupport/decisionOutcome :isic-6910-legalsupport/governorActorId :isic-6910-legalsupport/auditHash :isic-6910-legalsupport/rationale])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
     (:meaning "Immutable audit-ledger entry recording a LegalSupportGovernor decision on a case or rule."))
+
+  (class :isic-6910-legalsupport/AnkenShomei
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :isic-6910-legalsupport/entityId)
+    (:required [:isic-6910-legalsupport/entityId :isic-6910-legalsupport/caseId :isic-6910-legalsupport/jurisdiction :isic-6910-legalsupport/shomeiKind :isic-6910-legalsupport/mode :isic-6910-legalsupport/attestedAt :isic-6910-legalsupport/expiresAt])
+    (:invariant "B10-6910-N01: an attestation is bound to one caseId and expires; bare [kind mode] tuples, cross-matter replay and expired attestations fail closed.")
+    (:meaning "Matter-bound, expiry-bound conditional attestation"))
+
+  (class :isic-6910-legalsupport/RinriShohekiKensa
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :isic-6910-legalsupport/entityId)
+    (:required [:isic-6910-legalsupport/entityId :isic-6910-legalsupport/caseId :isic-6910-legalsupport/yakuwari :isic-6910-legalsupport/recordedAt])
+    (:invariant "yakuwari is one of bengo-soudan, bengo-bengoshi, horitsu-jimusho, saiban, kensatsu, gyosei-tetsuzuki; incompatible concurrent roles, exclusive-practice boundary crossings, conflicts and cross-wall data access fail closed.")
+    (:meaning "6-role romaji ethical wall check"))
 
   (relation :isic-6910-legalsupport/jurisdictionGovernsRule
     (:from :isic-6910-legalsupport/LegalJurisdiction)
@@ -90,6 +108,16 @@
     (:from :isic-6910-legalsupport/JurisdictionRule)
     (:to :isic-6910-legalsupport/DocumentAssemblyDraft)
     (:foreign-key :isic-6910-legalsupport/entityId))
+
+  (relation :isic-6910-legalsupport/caseBindsShomei
+    (:from :isic-6910-legalsupport/LegalSupportCase)
+    (:to :isic-6910-legalsupport/AnkenShomei)
+    (:foreign-key :isic-6910-legalsupport/caseId))
+
+  (relation :isic-6910-legalsupport/caseChecksRinriShoheki
+    (:from :isic-6910-legalsupport/LegalSupportCase)
+    (:to :isic-6910-legalsupport/RinriShohekiKensa)
+    (:foreign-key :isic-6910-legalsupport/caseId))
 
   (cross-relation :isic-6910-legalsupport/isic6910LegalsupportToRepositoryAnchor
     (:from :isic-6910-legalsupport/LegalJurisdiction)
@@ -138,5 +166,17 @@
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
     (:meaning "Update case status, urgency, or governor override flag on an existing case."))
+
+  (action :isic-6910-legalsupport/create-anken-shomei
+    (:target :isic-6910-legalsupport/AnkenShomei)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a matter-bound, expiry-bound conditional attestation (B10-6910-N01)."))
+
+  (action :isic-6910-legalsupport/create-rinri-shoheki-kensa
+    (:target :isic-6910-legalsupport/RinriShohekiKensa)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a 6-role romaji ethical wall and exclusive-practice boundary check for a case."))
 
 )

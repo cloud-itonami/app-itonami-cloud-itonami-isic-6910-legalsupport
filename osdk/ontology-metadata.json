@@ -1,5 +1,235 @@
 {
   "actionTypes": {
+    "create-anken-shomei": {
+      "apiName": "create-anken-shomei",
+      "description": "Register a matter-bound, expiry-bound conditional attestation (B10-6910-N01).",
+      "displayName": "Create Anken Shomei",
+      "operations": [
+        {
+          "objectTypeApiName": "AnkenShomei",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "attestedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "AttestedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "caseId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CaseId",
+          "required": true,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "expiresAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ExpiresAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "jurisdiction": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Jurisdiction",
+          "required": true,
+          "typeClasses": []
+        },
+        "mode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Mode",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "shomeiKind": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ShomeiKind",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "service",
+                    "value": "service"
+                  },
+                  {
+                    "displayName": "revenue",
+                    "value": "revenue"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.create-anken-shomei",
+      "status": "ACTIVE"
+    },
     "create-document-assembly-draft": {
       "apiName": "create-document-assembly-draft",
       "description": "Generate an AI document assembly draft for a case using the LegalSupportAdvisor.",
@@ -444,6 +674,24 @@
           "required": true,
           "typeClasses": []
         },
+        "chokaiJotai": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChokaiJotai",
+          "required": false,
+          "typeClasses": []
+        },
+        "chokaiKokuchiAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ChokaiKokuchiAt",
+          "required": false,
+          "typeClasses": []
+        },
         "closedAt": {
           "dataType": {
             "type": "timestamp"
@@ -460,6 +708,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "disputeArisen": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "DisputeArisen",
+          "required": false,
           "typeClasses": []
         },
         "documentType": {
@@ -489,6 +746,15 @@
           "required": true,
           "typeClasses": []
         },
+        "evaluatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EvaluatedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "executionMode": {
           "dataType": {
             "type": "string"
@@ -515,6 +781,15 @@
               }
             }
           }
+        },
+        "gaibuKenshoJotai": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GaibuKenshoJotai",
+          "required": false,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -551,6 +826,24 @@
             }
           }
         },
+        "jurisdiction": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Jurisdiction",
+          "required": true,
+          "typeClasses": []
+        },
+        "knownGapsSlaMaxNichi": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "KnownGapsSlaMaxNichi",
+          "required": false,
+          "typeClasses": []
+        },
         "ontologyVerificationState": {
           "dataType": {
             "type": "string"
@@ -575,6 +868,33 @@
           },
           "description": "",
           "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "revenueModelCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RevenueModelCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "serviceMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ServiceMode",
+          "required": true,
+          "typeClasses": []
+        },
+        "shomeiId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ShomeiId",
           "required": false,
           "typeClasses": []
         },
@@ -603,6 +923,15 @@
           "description": "",
           "displayName": "ValidationDigest",
           "required": true,
+          "typeClasses": []
+        },
+        "yakuwari": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Yakuwari",
+          "required": false,
           "typeClasses": []
         }
       },
@@ -638,6 +967,33 @@
           "required": false,
           "typeClasses": []
         },
+        "caseId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CaseId",
+          "required": true,
+          "typeClasses": []
+        },
+        "chokaiJotai": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChokaiJotai",
+          "required": true,
+          "typeClasses": []
+        },
+        "chokaiKokuchiAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ChokaiKokuchiAt",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -662,6 +1018,15 @@
           },
           "description": "",
           "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "evaluatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EvaluatedAt",
           "required": true,
           "typeClasses": []
         },
@@ -691,6 +1056,15 @@
               }
             }
           }
+        },
+        "gaibuKenshoJotai": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GaibuKenshoJotai",
+          "required": true,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -745,12 +1119,57 @@
           "required": true,
           "typeClasses": []
         },
+        "honninSentakuShoko": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "HonninSentakuShoko",
+          "required": true,
+          "typeClasses": []
+        },
+        "kohoSuisenNashi": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "KohoSuisenNashi",
+          "required": true,
+          "typeClasses": []
+        },
         "lawyerLicenseId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "LawyerLicenseId",
+          "required": true,
+          "typeClasses": []
+        },
+        "licenseVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "LicenseVerified",
+          "required": true,
+          "typeClasses": []
+        },
+        "mukakoSoshin": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "MukakoSoshin",
+          "required": true,
+          "typeClasses": []
+        },
+        "o9JimushoNaiGentei": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "O9JimushoNaiGentei",
           "required": true,
           "typeClasses": []
         },
@@ -781,6 +1200,15 @@
           "required": false,
           "typeClasses": []
         },
+        "targetJurisdiction": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetJurisdiction",
+          "required": true,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -788,6 +1216,15 @@
           "description": "",
           "displayName": "UpdatedAt",
           "required": false,
+          "typeClasses": []
+        },
+        "userConsentRecorded": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "UserConsentRecorded",
+          "required": true,
           "typeClasses": []
         },
         "validationDigest": {
@@ -803,17 +1240,26 @@
       "rid": "ri.action.create-licensed-lawyer-handoff",
       "status": "ACTIVE"
     },
-    "modify-legal-support-case": {
-      "apiName": "modify-legal-support-case",
-      "description": "Update case status, urgency, or governor override flag on an existing case.",
-      "displayName": "Modify Legal Support Case",
+    "create-rinri-shoheki-kensa": {
+      "apiName": "create-rinri-shoheki-kensa",
+      "description": "Record a 6-role romaji ethical wall and exclusive-practice boundary check for a case.",
+      "displayName": "Create Rinri Shoheki Kensa",
       "operations": [
         {
-          "objectTypeApiName": "LegalSupportCase",
+          "objectTypeApiName": "RinriShohekiKensa",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "aitegataKanyo": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "AitegataKanyo",
+          "required": false,
+          "typeClasses": []
+        },
         "canonicalTargetId": {
           "dataType": {
             "type": "string"
@@ -823,31 +1269,13 @@
           "required": false,
           "typeClasses": []
         },
-        "caseStatus": {
+        "caseId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CaseStatus",
+          "displayName": "CaseId",
           "required": true,
-          "typeClasses": []
-        },
-        "caseTitle": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CaseTitle",
-          "required": true,
-          "typeClasses": []
-        },
-        "closedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ClosedAt",
-          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -859,13 +1287,31 @@
           "required": true,
           "typeClasses": []
         },
-        "documentType": {
+        "disputeArisen": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "DisputeArisen",
+          "required": false,
+          "typeClasses": []
+        },
+        "dokusenKoi": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DocumentType",
-          "required": true,
+          "displayName": "DokusenKoi",
+          "required": false,
+          "typeClasses": []
+        },
+        "eachOperationDoi": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EachOperationDoi",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -948,6 +1394,318 @@
             }
           }
         },
+        "jimushoId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "JimushoId",
+          "required": false,
+          "typeClasses": []
+        },
+        "kakuriTaisho": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "KakuriTaisho",
+          "required": false,
+          "typeClasses": []
+        },
+        "kenmuYakuwari": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "KenmuYakuwari",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "recordedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RecordedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "serviceMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ServiceMode",
+          "required": false,
+          "typeClasses": []
+        },
+        "taishoJimushoId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TaishoJimushoId",
+          "required": false,
+          "typeClasses": []
+        },
+        "taishoYakuwari": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TaishoYakuwari",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "yakuwari": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Yakuwari",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "bengo-soudan",
+                    "value": "bengo-soudan"
+                  },
+                  {
+                    "displayName": "bengo-bengoshi",
+                    "value": "bengo-bengoshi"
+                  },
+                  {
+                    "displayName": "horitsu-jimusho",
+                    "value": "horitsu-jimusho"
+                  },
+                  {
+                    "displayName": "saiban",
+                    "value": "saiban"
+                  },
+                  {
+                    "displayName": "kensatsu",
+                    "value": "kensatsu"
+                  },
+                  {
+                    "displayName": "gyosei-tetsuzuki",
+                    "value": "gyosei-tetsuzuki"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        }
+      },
+      "rid": "ri.action.create-rinri-shoheki-kensa",
+      "status": "ACTIVE"
+    },
+    "modify-legal-support-case": {
+      "apiName": "modify-legal-support-case",
+      "description": "Update case status, urgency, or governor override flag on an existing case.",
+      "displayName": "Modify Legal Support Case",
+      "operations": [
+        {
+          "objectTypeApiName": "LegalSupportCase",
+          "type": "modifyObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "caseStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CaseStatus",
+          "required": false,
+          "typeClasses": []
+        },
+        "caseTitle": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CaseTitle",
+          "required": false,
+          "typeClasses": []
+        },
+        "chokaiJotai": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChokaiJotai",
+          "required": false,
+          "typeClasses": []
+        },
+        "chokaiKokuchiAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ChokaiKokuchiAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "closedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ClosedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "disputeArisen": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "DisputeArisen",
+          "required": false,
+          "typeClasses": []
+        },
+        "documentType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DocumentType",
+          "required": false,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": false,
+          "typeClasses": []
+        },
+        "evaluatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EvaluatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": false,
+          "typeClasses": []
+        },
+        "gaibuKenshoJotai": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GaibuKenshoJotai",
+          "required": false,
+          "typeClasses": []
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": false,
+          "typeClasses": []
+        },
+        "jurisdiction": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Jurisdiction",
+          "required": false,
+          "typeClasses": []
+        },
+        "knownGapsSlaMaxNichi": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "KnownGapsSlaMaxNichi",
+          "required": false,
+          "typeClasses": []
+        },
+        "objectToModifyParameter": {
+          "dataType": {
+            "objectApiName": "LegalSupportCase",
+            "objectTypeApiName": "LegalSupportCase",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Modify object",
+          "required": true,
+          "typeClasses": []
+        },
         "ontologyVerificationState": {
           "dataType": {
             "type": "string"
@@ -975,6 +1733,33 @@
           "required": false,
           "typeClasses": []
         },
+        "revenueModelCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RevenueModelCode",
+          "required": false,
+          "typeClasses": []
+        },
+        "serviceMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ServiceMode",
+          "required": false,
+          "typeClasses": []
+        },
+        "shomeiId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ShomeiId",
+          "required": false,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -999,7 +1784,16 @@
           },
           "description": "",
           "displayName": "ValidationDigest",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "yakuwari": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Yakuwari",
+          "required": false,
           "typeClasses": []
         }
       },
@@ -1302,6 +2096,252 @@
     }
   },
   "objectTypes": {
+    "AnkenShomei": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "boundCase",
+          "cardinality": "ONE",
+          "displayName": "boundCase",
+          "foreignKeyPropertyApiName": "caseId",
+          "linkTypeRid": "ri.LegalSupportCase.case-binds-shomei.AnkenShomei",
+          "objectTypeApiName": "LegalSupportCase",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "AnkenShomei",
+        "datasources": [],
+        "description": "Matter-bound and expiry-bound conditional attestation ({caseId, shomeiKind, mode, attestedAt, expiresAt}) preventing cross-matter replay (B10-6910-N01).",
+        "displayName": "Anken Shomei",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "attestedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "AttestedAt",
+            "rid": "ri.AnkenShomei.attestedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AnkenShomei.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "caseId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CaseId",
+            "rid": "ri.AnkenShomei.caseId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.AnkenShomei.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.AnkenShomei.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.AnkenShomei.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.AnkenShomei.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "expiresAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ExpiresAt",
+            "rid": "ri.AnkenShomei.expiresAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.AnkenShomei.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "jurisdiction": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Jurisdiction",
+            "rid": "ri.AnkenShomei.jurisdiction",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "mode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Mode",
+            "rid": "ri.AnkenShomei.mode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AnkenShomei.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AnkenShomei.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shomeiKind": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ShomeiKind",
+            "rid": "ri.AnkenShomei.shomeiKind",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.AnkenShomei.status",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.AnkenShomei.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.AnkenShomei.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.AnkenShomei",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
     "DocumentAssemblyDraft": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
@@ -2271,6 +3311,22 @@
       },
       "linkTypes": [
         {
+          "apiName": "ankenShomeiRecords",
+          "cardinality": "MANY",
+          "displayName": "ankenShomeiRecords",
+          "linkTypeRid": "ri.LegalSupportCase.case-binds-shomei.AnkenShomei",
+          "objectTypeApiName": "AnkenShomei",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "rinriShohekiKensaRecords",
+          "cardinality": "MANY",
+          "displayName": "rinriShohekiKensaRecords",
+          "linkTypeRid": "ri.LegalSupportCase.case-checks-rinri-shoheki.RinriShohekiKensa",
+          "objectTypeApiName": "RinriShohekiKensa",
+          "status": "ACTIVE"
+        },
+        {
           "apiName": "assemblyDrafts",
           "cardinality": "MANY",
           "displayName": "assemblyDrafts",
@@ -2346,6 +3402,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "chokaiJotai": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChokaiJotai",
+            "rid": "ri.LegalSupportCase.chokaiJotai",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "chokaiKokuchiAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ChokaiKokuchiAt",
+            "rid": "ri.LegalSupportCase.chokaiKokuchiAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "closedAt": {
             "dataType": {
               "type": "timestamp"
@@ -2364,6 +3444,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.LegalSupportCase.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "disputeArisen": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "DisputeArisen",
+            "rid": "ri.LegalSupportCase.disputeArisen",
             "status": {
               "type": "active"
             },
@@ -2406,6 +3498,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "evaluatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EvaluatedAt",
+            "rid": "ri.LegalSupportCase.evaluatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -2418,12 +3522,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "gaibuKenshoJotai": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GaibuKenshoJotai",
+            "rid": "ri.LegalSupportCase.gaibuKenshoJotai",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
             },
             "displayName": "GovernanceStatus",
             "rid": "ri.LegalSupportCase.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "jurisdiction": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Jurisdiction",
+            "rid": "ri.LegalSupportCase.jurisdiction",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "knownGapsSlaMaxNichi": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "KnownGapsSlaMaxNichi",
+            "rid": "ri.LegalSupportCase.knownGapsSlaMaxNichi",
             "status": {
               "type": "active"
             },
@@ -2466,6 +3606,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "revenueModelCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RevenueModelCode",
+            "rid": "ri.LegalSupportCase.revenueModelCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "serviceMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ServiceMode",
+            "rid": "ri.LegalSupportCase.serviceMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shomeiId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ShomeiId",
+            "rid": "ri.LegalSupportCase.shomeiId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -2496,6 +3672,18 @@
             },
             "displayName": "ValidationDigest",
             "rid": "ri.LegalSupportCase.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "yakuwari": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Yakuwari",
+            "rid": "ri.LegalSupportCase.yakuwari",
             "status": {
               "type": "active"
             },
@@ -2568,6 +3756,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "caseId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CaseId",
+            "rid": "ri.LicensedLawyerHandoff.caseId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "chokaiJotai": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChokaiJotai",
+            "rid": "ri.LicensedLawyerHandoff.chokaiJotai",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "chokaiKokuchiAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ChokaiKokuchiAt",
+            "rid": "ri.LicensedLawyerHandoff.chokaiKokuchiAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2604,12 +3828,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "evaluatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EvaluatedAt",
+            "rid": "ri.LicensedLawyerHandoff.evaluatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ExecutionMode",
             "rid": "ri.LicensedLawyerHandoff.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "gaibuKenshoJotai": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GaibuKenshoJotai",
+            "rid": "ri.LicensedLawyerHandoff.gaibuKenshoJotai",
             "status": {
               "type": "active"
             },
@@ -2652,12 +3900,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "honninSentakuShoko": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "HonninSentakuShoko",
+            "rid": "ri.LicensedLawyerHandoff.honninSentakuShoko",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "kohoSuisenNashi": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "KohoSuisenNashi",
+            "rid": "ri.LicensedLawyerHandoff.kohoSuisenNashi",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "lawyerLicenseId": {
             "dataType": {
               "type": "string"
             },
             "displayName": "LawyerLicenseId",
             "rid": "ri.LicensedLawyerHandoff.lawyerLicenseId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "licenseVerified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "LicenseVerified",
+            "rid": "ri.LicensedLawyerHandoff.licenseVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "mukakoSoshin": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "MukakoSoshin",
+            "rid": "ri.LicensedLawyerHandoff.mukakoSoshin",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "o9JimushoNaiGentei": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "O9JimushoNaiGentei",
+            "rid": "ri.LicensedLawyerHandoff.o9JimushoNaiGentei",
             "status": {
               "type": "active"
             },
@@ -2700,12 +4008,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "targetJurisdiction": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetJurisdiction",
+            "rid": "ri.LicensedLawyerHandoff.targetJurisdiction",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
             "rid": "ri.LicensedLawyerHandoff.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "userConsentRecorded": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "UserConsentRecorded",
+            "rid": "ri.LicensedLawyerHandoff.userConsentRecorded",
             "status": {
               "type": "active"
             },
@@ -2726,6 +4058,324 @@
           }
         },
         "rid": "ri.LicensedLawyerHandoff",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "RinriShohekiKensa": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "checkedCase",
+          "cardinality": "ONE",
+          "displayName": "checkedCase",
+          "foreignKeyPropertyApiName": "caseId",
+          "linkTypeRid": "ri.LegalSupportCase.case-checks-rinri-shoheki.RinriShohekiKensa",
+          "objectTypeApiName": "LegalSupportCase",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "RinriShohekiKensa",
+        "datasources": [],
+        "description": "Multi-role ethical wall and exclusive-practice boundary verification across the 6 canonical Japanese romaji roles.",
+        "displayName": "Rinri Shoheki Kensa",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "aitegataKanyo": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "AitegataKanyo",
+            "rid": "ri.RinriShohekiKensa.aitegataKanyo",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RinriShohekiKensa.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "caseId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CaseId",
+            "rid": "ri.RinriShohekiKensa.caseId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.RinriShohekiKensa.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "disputeArisen": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "DisputeArisen",
+            "rid": "ri.RinriShohekiKensa.disputeArisen",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "dokusenKoi": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DokusenKoi",
+            "rid": "ri.RinriShohekiKensa.dokusenKoi",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "eachOperationDoi": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EachOperationDoi",
+            "rid": "ri.RinriShohekiKensa.eachOperationDoi",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.RinriShohekiKensa.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.RinriShohekiKensa.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.RinriShohekiKensa.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.RinriShohekiKensa.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "jimushoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "JimushoId",
+            "rid": "ri.RinriShohekiKensa.jimushoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "kakuriTaisho": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "KakuriTaisho",
+            "rid": "ri.RinriShohekiKensa.kakuriTaisho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "kenmuYakuwari": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "KenmuYakuwari",
+            "rid": "ri.RinriShohekiKensa.kenmuYakuwari",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RinriShohekiKensa.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recordedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RecordedAt",
+            "rid": "ri.RinriShohekiKensa.recordedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RinriShohekiKensa.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "serviceMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ServiceMode",
+            "rid": "ri.RinriShohekiKensa.serviceMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "taishoJimushoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TaishoJimushoId",
+            "rid": "ri.RinriShohekiKensa.taishoJimushoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "taishoYakuwari": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TaishoYakuwari",
+            "rid": "ri.RinriShohekiKensa.taishoYakuwari",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.RinriShohekiKensa.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.RinriShohekiKensa.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "yakuwari": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Yakuwari",
+            "rid": "ri.RinriShohekiKensa.yakuwari",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.RinriShohekiKensa",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },

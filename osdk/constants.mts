@@ -44,7 +44,9 @@ export const OBJECT_TYPE_PRIMARY_KEYS = {
   "LegalSupportCase": "entityId",
   "DocumentAssemblyDraft": "entityId",
   "LicensedLawyerHandoff": "entityId",
-  "GovernorDecisionReceipt": "entityId"
+  "GovernorDecisionReceipt": "entityId",
+  "AnkenShomei": "entityId",
+  "RinriShohekiKensa": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "create-jurisdiction-rule": {
@@ -69,6 +71,14 @@ export const ACTION_BINDINGS = {
   },
   "modify-legal-support-case": {
     "objectType": "LegalSupportCase",
+    "primaryKey": "entityId"
+  },
+  "create-anken-shomei": {
+    "objectType": "AnkenShomei",
+    "primaryKey": "entityId"
+  },
+  "create-rinri-shoheki-kensa": {
+    "objectType": "RinriShohekiKensa",
     "primaryKey": "entityId"
   }
 } as const;

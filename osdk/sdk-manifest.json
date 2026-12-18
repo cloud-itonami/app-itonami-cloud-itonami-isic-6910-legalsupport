@@ -1,10 +1,10 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isic-691-v1",
   "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiIsic6910Legals",
-  "ontologySha256": "9df5bb775c8dac34bc49b40e9e10a7dd5b3167b1f49e73d64303cdb6b97a05b2",
-  "ontologyMetadataSha256": "7c958cacd7944200695e6f7c3de37388e2df16d6c540f011683303e1ec4db1d7",
-  "sdkTreeSha256": "209ea4b8c4fe758a9f1aa06d9b81fe8e25daddf3a0fa1968694630cde22d1f09",
-  "fileCount": 22,
+  "ontologySha256": "a0ac685e8a577dabb78dcde57afd4898bea61f0140f0bdc5d71a73451eb46d7f",
+  "ontologyMetadataSha256": "0d48424471248668b998feb2115d429ecbf000d3be0b70d7fac974ec73d1e48a",
+  "sdkTreeSha256": "5ef20327521c59a47d14744cb1cc16652440d1c13e92696f087a0ed740cd605b",
+  "fileCount": 26,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
@@ -12,11 +12,15 @@
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "410289ec10b89f0d0ecec50b354c0fe8e21b2fedf4a4b568cf18774becf8c5f9"
+      "sha256": "bb3e9b528e62943612f1e0fa096c81ae6b1ee391c03dc3f38b17e95e1d243907"
     },
     {
       "path": "sdk/ontology/actions.ts",
-      "sha256": "869e67a805e6417e1086143f98007ebd1d5e8dbd76536192cffcd804ecf71bfd"
+      "sha256": "1a9256defe93824bbff8dd7bce402c6c3d3f0d6a72ca3f0dc801d7cfdddef2fe"
+    },
+    {
+      "path": "sdk/ontology/actions/createAnkenShomei.ts",
+      "sha256": "fe11c4fa337efce9806e676415f1816ece80cc56ad44391a43633d3f14978424"
     },
     {
       "path": "sdk/ontology/actions/createDocumentAssemblyDraft.ts",
@@ -28,15 +32,19 @@
     },
     {
       "path": "sdk/ontology/actions/createLegalSupportCase.ts",
-      "sha256": "23ddf3eeaef2ff15f8941788c03cd54f94936119f5885947bf2009a36b853ca4"
+      "sha256": "88585666f523c54001eb0e6c6aa3e4cd7fa2791861e53d65679686bbce5b0c74"
     },
     {
       "path": "sdk/ontology/actions/createLicensedLawyerHandoff.ts",
-      "sha256": "73a5710d3237f5cd0c9e86b8237ee70715df4573e5cff81561be9e1431c26498"
+      "sha256": "0979cbebaab375b1f1a3df3ddef14623b3e65b7f5d9aaab4bb72459de50bb775"
+    },
+    {
+      "path": "sdk/ontology/actions/createRinriShohekiKensa.ts",
+      "sha256": "0461e9e6896ce55644d3a5f01b78583a7655815fcc1eeb27b19edbde28ba4021"
     },
     {
       "path": "sdk/ontology/actions/modifyLegalSupportCase.ts",
-      "sha256": "c6f1f4c8f377a29a06dae9b27235ad5285a5fa974f363829757ee3e3898e61a4"
+      "sha256": "4733c4bbcbbf07aac28976de33ddebc5f6a180e23094c2bd0b6f44d7bc6c7cb1"
     },
     {
       "path": "sdk/ontology/actions/recordGovernorDecisionReceipt.ts",
@@ -56,7 +64,11 @@
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "188359e5b23530f033935fd49998f7254803f6c086b1fe846d68e43fa6d3c180"
+      "sha256": "b514a479dee538fe73c71ea3cfab09d8cd211bf78e4c5c81a597b70e3289c2a5"
+    },
+    {
+      "path": "sdk/ontology/objects/AnkenShomei.ts",
+      "sha256": "cf751a3e7010eda301a98585e0b8faff23e709122948703e6eb5d717077afd72"
     },
     {
       "path": "sdk/ontology/objects/DocumentAssemblyDraft.ts",
@@ -76,15 +88,19 @@
     },
     {
       "path": "sdk/ontology/objects/LegalSupportCase.ts",
-      "sha256": "658762a318505b7315c79147caa9e51ba9b42ea33c8af86c28e533f031cc0b94"
+      "sha256": "e23afb33ffff0a2c01521916934e4f2ae55dbdf35ad16e6156d49401c4badd73"
     },
     {
       "path": "sdk/ontology/objects/LicensedLawyerHandoff.ts",
-      "sha256": "e3c39bdd8933bec6a01bd716d98c4cb52ff3c4949d342d3a94022efa0ad6769b"
+      "sha256": "ac3ee8d9aa4460794f47967336afb114fea360a3760537220ee68d48ac083528"
     },
     {
       "path": "sdk/ontology/objects/RepositoryAnchor.ts",
       "sha256": "600b9f426f355a4063c2214c771b76dc5972a8f7d77627844bf68f06bdefc604"
+    },
+    {
+      "path": "sdk/ontology/objects/RinriShohekiKensa.ts",
+      "sha256": "c01953f6b9f0ddef29325b455cbcb3fd23505ca13d40bbd77d43a86a3cefa3a5"
     },
     {
       "path": "sdk/ontology/objects/SekaiShushuDomain.ts",
