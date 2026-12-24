@@ -115,6 +115,24 @@
       (is (false? (:admissible? r-inv)))
       (is (some #(= :shomei-keishiki-fubi (:rule %)) (:blockers r-inv))))))
 
+(deftest an-attestation-unlocks-only-its-own-kind-mode-and-window
+  (let [ok? (fn [s] (adm/yuko-shomei? s "M-A" :service :mode/legal-analysis test-now))]
+    (is (true? (ok? (make-shomei "M-A" :service :mode/legal-analysis))))
+    (testing "別 kind・別 mode の証明は使えない"
+      (is (false? (ok? (make-shomei "M-A" :revenue :mode/legal-analysis))))
+      (is (false? (ok? (make-shomei "M-A" :service :mode/lawyer-directory)))))
+    (testing "期限が証明日時より前の証明は、評価時刻が期限内でも使えない"
+      (is (false? (ok? (make-shomei "M-A" :service :mode/legal-analysis
+                                    "2026-12-20T00:00:00Z" "2026-12-16T00:00:00Z")))))
+    (testing "評価時刻より後の日付の証明は使えず、理由が返る。同時刻なら使える"
+      (let [mirai (make-shomei "M-A" :service :mode/legal-analysis
+                               "2026-12-15T00:00:01Z" "2026-12-31T00:00:00Z")]
+        (is (false? (ok? mirai)))
+        (is (= [:shomei-mirai-hizuke]
+               (mapv :rule (adm/shomei-ihan [mirai] "M-A" :service :mode/legal-analysis test-now)))))
+      (is (true? (ok? (make-shomei "M-A" :service :mode/legal-analysis
+                                   test-now "2026-12-31T00:00:00Z")))))))
+
 (deftest b10-6910-001-d9-fail-closed-guard
   (let [valid-d9 {:jurisdiction "JPN"
                   :honnin-sentaku-shoko {:bengoshi-id "L-JP-SYN-01"

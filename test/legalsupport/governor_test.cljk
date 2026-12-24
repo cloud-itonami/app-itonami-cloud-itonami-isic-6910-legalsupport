@@ -335,6 +335,40 @@
           (is (contains? (rules-of v) :gaibu-kensho-shippai-hold)
               (str label " で :gaibu-kensho-shippai-hold が返らなかった")))))))
 
+(deftest each-hold-stands-on-its-own
+  (let [lawyer {:lawyer-id "L-JP" :name "弁護士B" :license-jurisdiction "JPN"
+                :bar-number "12345" :license-verified? true}
+        d9 {:op :d9-bengoshi-watashi :effect :propose :matter-id "M-1" :confidence 0.95
+            :d9-shusengai {:honnin-sentaku-shoko "honnin-chokusetsu-nyuryoku"
+                           :koho-suisen-nashi? true :mukako-soshin? true
+                           :shokai-ryo-zero? true :each-operation-doi? true
+                           :o9-jimusho-nai-gentei? true}}]
+    (testing "D9 送付証跡そのものが無ければ HOLD"
+      (let [v (check (fresh-store) (dissoc d9 :d9-shusengai) {:now test-now})]
+        (is (true? (:hard? v)))
+        (is (contains? (rules-of v) :d9-shusengai-fubi))))
+    (testing "告知日時が無くても、懲戒状態だけで HOLD"
+      (doseq [jotai governor/chokai-shikko-jotai]
+        (let [st (fresh-store)]
+          (store/register-lawyer! st (assoc lawyer :chokai-jotai jotai))
+          (is (contains? (rules-of (check st base-proposal {:now test-now}))
+                         :chokai-kokuchi-shikko-hold) (str jotai)))))
+    (testing "D9 送付でも、懲戒中の弁護士なら HOLD"
+      (let [st (fresh-store)]
+        (is (false? (:hard? (check st d9 {:now test-now}))))
+        (store/register-lawyer! st (assoc lawyer :chokai-jotai :gyomu-teishi))
+        (is (contains? (rules-of (check st d9 {:now test-now})) :chokai-kokuchi-shikko-hold))))
+    (testing "外部照合が別の弁護士について答えたら HOLD"
+      (is (contains? (rules-of (check (fresh-store) base-proposal
+                                      {:now test-now
+                                       :gaibu-kensho {:status :verified :verified? true
+                                                      :lawyer-id "L-DE" :jurisdiction "JPN"}}))
+                     :gaibu-kensho-shippai-hold)))
+    (testing "鮮度 SLA は :sendo-sla-kensa? だけでも有効になる"
+      (is (contains? (rules-of (check (fresh-store) base-proposal
+                                      {:now "2028-01-01T00:00:00Z" :sendo-sla-kensa? true}))
+                     :known-gaps-sendo-sla-choka)))))
+
 (deftest known-gaps-005-governor-freshness-sla-check
   (testing "005: 鮮度 SLA 内なら通過、超過・施行期日到達なら governor で即時 HOLD"
     (let [st (fresh-store)

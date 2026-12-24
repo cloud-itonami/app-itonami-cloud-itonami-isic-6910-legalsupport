@@ -475,6 +475,12 @@ export function validateModeAdmissibility(
       parameter: "evaluatedAt",
       message: `AnkenShomei ${id} expired at ${asString(shomei.expiresAt)} for evaluatedAt=${JSON.stringify(evaluatedAt)}`,
     });
+  } else if (attestedMs > evalMs) {
+    failures.push({
+      code: "shomei-mirai-hizuke",
+      parameter: "evaluatedAt",
+      message: `AnkenShomei ${id} is dated ${asString(shomei.attestedAt)}, after evaluatedAt=${JSON.stringify(evaluatedAt)}`,
+    });
   }
   return failures;
 }
@@ -712,6 +718,16 @@ export function validateShomeiBinding(
         code: "shomei-kigen-gire",
         parameter: "evaluatedAt",
         message: `AnkenShomei ${id} expired at ${asString(shomei.expiresAt)} for evaluatedAt=${JSON.stringify(evaluatedAt)}`,
+      },
+    ];
+  }
+  const attestedMs = parseIso8601Ms(shomei.attestedAt);
+  if (attestedMs === null || attestedMs > evalMs) {
+    return [
+      {
+        code: "shomei-mirai-hizuke",
+        parameter: "evaluatedAt",
+        message: `AnkenShomei ${id} is not dated at or before evaluatedAt=${JSON.stringify(evaluatedAt)}`,
       },
     ];
   }
