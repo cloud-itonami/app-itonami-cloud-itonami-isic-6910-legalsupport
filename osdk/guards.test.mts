@@ -5,6 +5,7 @@ import {
   validateGaibuKensho,
   validateLawyerHandoffD9,
   validateRinriShohekiParams,
+  validateShomeiBinding,
 } from "./guards.mts";
 import { createDomainOsdkRuntime } from "./runtime.mts";
 
@@ -153,6 +154,20 @@ describe("AWAI-4174 domain guards", () => {
       evaluatedAt: "2027-01-15T00:00:00Z",
     }));
     assert.ok(codes(expired).includes("shomei-kigen-gire"));
+
+    const beforeAttested = runtime.executeAction("create-legal-support-case", "VALIDATE_ONLY", validCase({
+      serviceMode: "mode/legal-analysis",
+      shomeiId: "shomei-syn-001",
+      evaluatedAt: "2026-11-30T23:59:59Z",
+    }));
+    assert.equal(beforeAttested.ok, false);
+    assert.ok(codes(beforeAttested).includes("shomei-mirai-hizuke"));
+    const registered = validShomei();
+    assert.deepEqual(validateShomeiBinding("case-syn-001", "shomei-syn-001", T0, registered), []);
+    assert.equal(
+      validateShomeiBinding("case-syn-001", "shomei-syn-001", "2026-11-30T23:59:59Z", registered)[0]?.code,
+      "shomei-mirai-hizuke",
+    );
 
     const unknownRole = runtime.executeAction("create-legal-support-case", "VALIDATE_ONLY", validCase({
       serviceMode: "mode/legal-analysis",

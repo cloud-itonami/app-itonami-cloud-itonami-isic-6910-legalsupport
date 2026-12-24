@@ -133,6 +133,7 @@
   対象案件 `matter-id`・`(kind, mode)`・評価時刻 `now` に対して有効か検証する。
   裸の `[kind mode]` タプル、別 `matter-id` へのリプレイ（B10-6910-N01）、
   期限切れ（now > expires-at）、逆転期限（expires-at < attested-at）、
+  未来日付（attested-at > now。まだ行われていない証明）、
   時刻欠落はいずれも false（fail-closed）。"
   [shomei matter-id kind mode now]
   (if-not (and (map? shomei)
@@ -149,6 +150,7 @@
                     expires-ms
                     now-ms
                     (<= attested-ms expires-ms)
+                    (<= attested-ms now-ms)
                     (<= now-ms expires-ms))))))
 
 (defn shomei-ihan
@@ -195,6 +197,11 @@
           {:rule :shomei-kigen-gire
            :detail (str "attestation の有効期限 " (pr-str (:expires-at entry))
                         " を超過しているか評価時刻 " (pr-str now) " が不正である（fail-closed）。")}
+
+          (> (parse-iso8601-ms (:attested-at entry)) now-ms)
+          {:rule :shomei-mirai-hizuke
+           :detail (str "attestation の日時 " (pr-str (:attested-at entry))
+                        " が評価時刻 " (pr-str now) " より後である（fail-closed）。")}
 
           :else nil))
       entries))))
